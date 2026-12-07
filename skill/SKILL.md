@@ -1,40 +1,21 @@
 ---
 name: stylelock
-description: Generate images with reference images (style matching) for free through Cloudflare Workers AI FLUX.2. Use when the user wants a new picture, icon or creature portrait that must match existing images, e.g. EVOTITANS creature icons with rarity frames.
+description: Generate images that match the style of reference images, for free, through the user's StyleLock app (Cloudflare Workers AI FLUX.2). Use when the user asks for a new image, icon or illustration "in the same style" as images they have, or asks to remove a white background.
 ---
 
-# StyleLock (free image generation with reference images)
+# StyleLock
 
-Generates PNG images through Cloudflare Workers AI (FLUX.2). Up to 4 reference images steer the style,
-so new icons match the old ones. Free tier: 10,000 neurons/day (resets 00:00 UTC):
-- `klein-9b` (default, best quality) ≈ 7 images/day at 1024×1024
-- `klein-4b` (cheap) ≈ 95 images/day — use for drafts, then the final in klein-9b
-- `dev` strongest, cost grows with `--steps`
-Reference images cost a little extra. Never loop generations to "retry" without telling the user.
+StyleLock is installed on the user's computer. Its data lives in `Documents/StyleLock/`:
+`References/` (style images), `Images/` (results + a .json with prompt/seed per image), `settings.json` (Cloudflare keys — never print them).
 
-## Setup check (first use)
-1. `.env` in this skill folder (or the working folder) must contain `CF_ACCOUNT_ID=` and `CF_API_TOKEN=`.
-   If missing, ask the user for them (README.md explains how to get them free). Never print the token.
-2. `pip install requests pillow` if imports fail.
-3. Test without spending: `python scripts/generate.py --prompt test --out t.png --dry-run`
-
-## Creature icons (same style every time)
-Style lives in `recipes/evotitans_creatures.json` (template + rarity frame color + one description per creature).
-Pick 2 finished icons as references (image 0 and image 1), best: one of the same rarity.
-
+## Generate
+From the StyleLock folder:
 ```
-python scripts/generate.py --recipe recipes/evotitans_creatures.json --creature Stegosaurus \
-  --ref refs/Triceratops.png --ref refs/Coelophysis.png --out out/Stegosaurus.png --size 512
+python cli.py "<prompt in English>" --ref "<Documents/StyleLock/References/a.png>" --ref "<...b.png>" [--count 2] [--transparent] [--model klein-4b|klein-9b|dev] [--aspect 1:1|16:9|9:16|4:3|3:4] [--seed N]
 ```
-- New creature: add it to `creatures` in the recipe (rarity + short visual description), then run.
-- Several choices: `--variants 3` (each one costs). Keep the `seed` printed for the one the user likes.
-- `--model klein-4b` for cheap drafts.
-- Only if the art comes WITHOUT a frame: add `--frame frames/Common.png` (frame PNG with a transparent middle).
+- Up to 4 `--ref`. With refs, the style is locked automatically (use `--no-lock` to only take ideas from them).
+- `klein-9b` = quality (~7 free/day), `klein-4b` = cheap drafts (~95/day). Each `--count` costs one image.
+- Remove a white background only: `python cli.py --clean <file.png>`
 
-## Any other image
-`python scripts/generate.py --prompt "<full prompt>" --ref a.png --ref b.png --out out/x.png`
-In the prompt refer to references as "image 0", "image 1" ("style of image 0, subject of image 1").
-
-## After generating
-Open the PNG and look at it before reporting. Check: same outline weight, same framing, frame color matches
-the rarity, white inside, no text. If one is off, say what and offer one new variant; don't regenerate silently.
+If it says the keys are missing, tell the user to open the StyleLock app → الإعدادات and connect Cloudflare.
+After generating, open the PNG and check it before reporting. Do not regenerate silently; offer one more variant.

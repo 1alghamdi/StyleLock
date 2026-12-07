@@ -7,10 +7,15 @@
 - [x] Local web UI (generate, pick refs, upload refs, gallery, make transparent, use result as ref)
 - [x] Claude skill
 
+## v0.2 — general app
+- [x] General-purpose UI (create, gallery, references library, saved styles, settings)
+- [x] Own window (pywebview), no browser tab
+- [x] Settings screen: Cloudflare keys saved locally + connection test
+- [x] Data in Documents/StyleLock, metadata (prompt, seed, refs) per image
+
 ## Next
 - [ ] Windows installer: one `StyleLock-Setup.exe` (PyInstaller + Inno Setup), Start-menu icon, no Python needed
 - [ ] First-run wizard: explain Cloudflare, open sign-up, guide the user to make their own token, test it, save it locally (each user uses their own account)
-- [ ] Settings screen (keys, default model, output folder) — no manual .env editing
 - [ ] Projects: separate refs / recipes / outputs per project
 - [ ] Daily usage meter (images left today)
 - [ ] Claude integration: skill that calls the installed app

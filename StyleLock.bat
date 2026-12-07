@@ -1,4 +1,3 @@
 @echo off
 cd /d "%~dp0"
-python app.py
-pause
+start "" pythonw main.py || python main.py
