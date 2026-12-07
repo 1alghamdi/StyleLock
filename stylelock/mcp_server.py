@@ -23,7 +23,7 @@ TOOLS = [
     {"name": "generate_image",
      "description": ("Generate images in a StyleLock project. Uses the project's ACTIVE reference images (max 4) so the "
                      "result matches their style, plus the project's style note. Write the prompt in English. "
-                     "Each image uses the user's free daily Cloudflare quota (quality ≈ 7/day, fast ≈ 95/day)."),
+                     "Each image uses the user's free daily Cloudflare quota (quality ~7/day, fast ~95/day)."),
      "inputSchema": {"type": "object", "properties": {
          "project": {"type": "string", "description": "Project name (or id)"},
          "prompt": {"type": "string"},
@@ -144,12 +144,19 @@ def handle(msg):
 
 
 def run():
+    # Windows pipes default to the ANSI code page (cp1252), which crashes on non-ASCII text.
+    # Speak raw UTF-8 bytes on stdin/stdout and escape non-ASCII in JSON so it can never fail.
+    inp = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", errors="replace")
+    out = sys.stdout.buffer
+    try:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+    sys.stdout = sys.stderr              # nothing else may write to the protocol stream
     server.init_home()
     threading.Thread(target=server.worker, daemon=True).start()
-    out = sys.stdout
-    sys.stdout = sys.stderr              # nothing else may write to the protocol stream
     log(f"StyleLock MCP {__version__} ready ({server.HOME})")
-    for line in sys.stdin:
+    for line in inp:
         line = line.strip()
         if not line:
             continue
@@ -157,7 +164,10 @@ def run():
             msg = json.loads(line)
         except ValueError:
             continue
-        reply = handle(msg)
+        try:
+            reply = handle(msg)
+        except Exception as e:           # never let one bad request kill the server
+            reply = {"jsonrpc": "2.0", "id": msg.get("id"), "error": {"code": -32603, "message": str(e)}} if msg.get("id") is not None else None
         if reply is not None:
-            out.write(json.dumps(reply, ensure_ascii=False) + "\n")
+            out.write((json.dumps(reply, ensure_ascii=True) + "\n").encode("utf-8"))
             out.flush()
