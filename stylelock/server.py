@@ -272,8 +272,25 @@ def worker():
 
 
 # ---------------------------------------------------------------- first run / migration
+def write_app_info():
+    """Tell other tools (Claude skills, scripts) where StyleLock is installed and how to run its CLI."""
+    if getattr(sys, "frozen", False):
+        cli = [sys.executable, "--cli"]
+    else:
+        exe = Path(sys.executable)
+        if exe.name.lower() == "pythonw.exe" and (exe.parent / "python.exe").exists():
+            exe = exe.parent / "python.exe"
+        cli = [str(exe), str(APP_DIR / "cli.py")]
+    try:
+        jsave(HOME / "app.json", {"version": __version__, "app_dir": str(APP_DIR), "cli": cli, "home": str(HOME),
+                                  "updated": now()})
+    except Exception:
+        pass
+
+
 def init_home():
     PROJECTS.mkdir(parents=True, exist_ok=True)
+    write_app_info()
     if not SETTINGS.exists():
         s = {"account_id": "", "api_token": "", "model": "klein-9b", "aspect": "1:1"}
         for env in [APP_DIR / ".env", Path.cwd() / ".env"]:          # import an old .env once

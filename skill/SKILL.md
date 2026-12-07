@@ -1,25 +1,29 @@
 ---
 name: stylelock
-description: Generate images that match the style of reference images, for free, through the user's StyleLock app (Cloudflare Workers AI FLUX.2). Use when the user asks for a new image, icon or illustration "in the same style" as images they have, or asks to remove a white background.
+description: Generate images with the user's StyleLock app (style-matched to a project's reference images, free via Cloudflare). Use when the user mentions StyleLock, asks for an image in one of their StyleLock projects, or asks for a new image "in the same style" as their project images.
 ---
 
 # StyleLock
 
-Preferred: if the `stylelock` MCP tools are available (list_projects, generate_image ...), use them instead of the command line below.
+StyleLock is a desktop app on the user's computer. Each project has reference images (max 4 active) that set the style, a style note added to every prompt, and its generated images. Data: `Documents/StyleLock/` (`Projects/<id>/References`, `Projects/<id>/Images`, `app.json`, `settings.json`). Never print `settings.json` (it holds the Cloudflare token).
 
-StyleLock is installed on the user's computer. Its data lives in `Documents/StyleLock/`:
-`Projects/<id>/` (each with `References/`, `Images/` + a .json per image, `project.json`), `settings.json` (Cloudflare keys — never print them).
+## Route 1 — StyleLock tools are available (Claude Desktop / Claude Code with the MCP connected)
+Use the tools directly: `list_projects`, `create_project`, `generate_image`, `add_reference`, `remove_background`.
 
-## Generate
-From the StyleLock folder:
-```
-python cli.py --list                                   # projects
-python cli.py --project "<Project name>" "<prompt in English>" [--count 2] [--transparent] [--model klein-4b|klein-9b|dev] [--aspect 1:1|16:9|9:16|4:3|3:4] [--seed N]
-```
-- Uses the project's ACTIVE reference images (max 4), its style note and its settings, exactly like the app.
-- `--create` makes the project if it does not exist. Add references by copying images into `Documents/StyleLock/Projects/<id>/References/`.
-- `klein-9b` = quality (~7 free/day), `klein-4b` = cheap drafts (~95/day). Each image costs one.
-- Remove a white background only: `python cli.py --clean <file.png>`
+## Route 2 — cloud chat linked to the user's computer (a remote device shell tool is present)
+1. Find the CLI: read `~/Documents/StyleLock/app.json` (on Windows `$USERPROFILE/Documents/StyleLock/app.json`). Its `cli` field is the command, e.g. `["C:\\...\\python.exe", "C:\\...\\cli.py"]` (or `["...\\StyleLock.exe", "--cli"]`). If the file is missing, StyleLock was never opened on this computer: ask the user to open it once.
+2. Run it (quote every part):
+   - list projects: `<cli> --list`
+   - generate: `<cli> --project "<name>" --create "<prompt in English>" [--count N] [--transparent] [--model klein-4b|klein-9b|dev] [--aspect 1:1|16:9|9:16|4:3|3:4]`
+   - add a reference first: add `--ref "<image path>"` to the generate command
+   - remove a white background: `<cli> --clean "<png path>"`
+   Each saved image prints a line `SAVED <path>`. Generation takes ~10–30 s per image; use a long timeout.
+3. Bring each saved image into the chat (stage/copy the file from the computer) and show it to the user, with its path.
 
-If it says the keys are missing, tell the user to open StyleLock → الإعدادات and connect Cloudflare.
-After generating, open the PNG and check it before reporting. Do not regenerate silently; offer one more variant.
+## Route 3 — neither is available
+Say StyleLock is on the user's computer and this chat can't reach it. Offer: link this chat to the computer (open it in the Claude desktop app → "Link to this computer"), or use Claude Desktop where StyleLock is connected.
+
+## Rules
+- Write prompts in English (translate the user's words); keep the user's subject exactly.
+- Each image spends the user's free daily Cloudflare quota (quality ≈ 7/day, fast ≈ 95/day). Don't generate more than asked; never retry silently.
+- If the CLI says keys are missing or the daily limit is reached, tell the user plainly (Settings in StyleLock / resets 00:00 UTC).

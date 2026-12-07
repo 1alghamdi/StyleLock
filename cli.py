@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--seed", type=int)
     ap.add_argument("--transparent", action="store_true")
     ap.add_argument("--clean", help="only remove the white background of this file")
+    ap.add_argument("--ref", action="append", default=[], help="add this image file to the project's references first")
     a = ap.parse_args()
     server.init_home()
     if a.list:
@@ -37,6 +38,9 @@ def main():
     if not a.prompt:
         sys.exit("give a prompt")
     pid = find_project(a.project, a.create or a.project == "Claude")
+    import shutil
+    for f in a.ref:
+        shutil.copy(f, server.PROJECTS / pid / "References")
     P = server.project_full(pid)
     pr = P.get("prefs", {})
     refs = [r["name"] for r in P["refs"] if r["on"]][:4]

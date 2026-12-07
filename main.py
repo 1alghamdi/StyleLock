@@ -2,6 +2,12 @@
 import os, shutil, subprocess, sys, time
 from pathlib import Path
 
+if "--cli" in sys.argv:                  # StyleLock.exe --cli ...  (same as python cli.py ...)
+    sys.argv.remove("--cli")
+    from cli import main as cli_main
+    cli_main()
+    sys.exit(0)
+
 if "--mcp" in sys.argv:                  # started by Claude: speak MCP on stdio, no window
     from stylelock.mcp_server import run
     run()
