@@ -15,8 +15,7 @@ Data: `Documents/StyleLock/` → `Projects/<id>/{References,Images,project.json}
 
 ## Use it from Claude
 StyleLock includes an MCP server, so Claude can generate images with your projects from a chat.
-- **Claude Desktop:** Settings → *Use StyleLock from Claude* → **Connect to Claude Desktop**, then restart Claude Desktop.
-- **Claude Code:** copy the command shown in the same card (`claude mcp add stylelock ...`) and run it once.
+Settings → *Use StyleLock from Claude* → **Connect Claude**. StyleLock finds Claude Desktop and/or Claude Code on the computer and adds itself to them (no terminal). If neither is installed, it tells you to install Claude Desktop first. Then restart Claude Desktop.
 
 Tools: `list_projects`, `create_project`, `generate_image`, `add_reference`, `remove_background`.
 

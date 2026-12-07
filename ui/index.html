@@ -194,6 +194,13 @@ a{color:#a5b4fc}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:1000px){.g2{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .credit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);text-align:center}.credit b{color:var(--mut);font-weight:600}
+.clrow{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#0d1022;border:1px solid var(--line2);border-radius:12px;margin-bottom:8px}
+.clrow .st{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700}
+.clrow .st.ok{background:#34d39922;color:var(--ok)}.clrow .st.no{background:#f8717122;color:var(--bad)}.clrow .st.wait{background:#fbbf2422;color:var(--warn)}
+.clrow .tx{flex:1}.clrow small{display:block;color:var(--dim);font-size:11.5px}
+.notice{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.6}
+.notice.warn{background:#2a2310;border:1px solid #5a4a14;color:#fde68a}.notice.ok{background:#0f2a22;border:1px solid #1f5a45;color:#a7f3d0}
+.notice ol{margin:6px 0 0;padding-left:18px}
 .menu{position:absolute;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:var(--sh);z-index:30;min-width:190px;display:none}
 .menu.on{display:block}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:left;color:var(--txt)}
@@ -342,12 +349,9 @@ a{color:#a5b4fc}
     <div class="card">
       <b style="display:flex;align-items:center;gap:8px">Use StyleLock from Claude <span class="chip" id="clState">…</span></b>
       <p class="sub" style="margin:6px 0 12px">Ask Claude in a chat (e.g. "make a fire dragon icon in my Game Icons project") and it generates with your project's references.</p>
-      <label class="l" style="margin-top:0">Claude Desktop</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="clOn">Connect to Claude Desktop</button><button class="btn" id="clOff">Disconnect</button></div>
-      <div class="hint" id="clHint"></div>
-      <label class="l">Claude Code (terminal)</label>
-      <div style="display:flex;gap:8px"><input type="text" id="clCode" readonly><button class="btn" id="clCopy">Copy</button></div>
-      <div class="hint">Run this once in a terminal.</div>
+      <div id="clRows"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" id="clOn">Connect Claude</button><button class="btn" id="clRestart">Restart Claude Desktop</button><button class="btn ghost" id="clOff">Disconnect</button></div>
+      <div id="clMsg"></div>
     </div>
     <div class="card">
       <b>About</b>
@@ -567,14 +571,22 @@ $("saveKeys").onclick=async()=>{const b=$("saveKeys");b.disabled=true;$("keyMsg"
   const body={account_id:$("acc").value.trim()};if($("tok").value.trim())body.api_token=$("tok").value.trim();
   const v=await api("/api/verify",body);b.disabled=false;$("keyMsg").textContent=v.message;$("keyMsg").className="msg "+(v.ok?"ok":"bad");
   if(v.ok){await api("/api/settings",body);$("tok").value="";await loadState();fillSettings();toast("Connected ✓")}};
-async function drawClaude(){const c=await get("/api/claude");$("clCode").value=c.claude_code;$("aboutVer").textContent="v"+S.version;
-  $("clState").textContent=c.connected?"Connected":"Not connected";$("clState").style.color=c.connected?"var(--ok)":"var(--mut)";
-  $("clHint").textContent=!c.desktop_found?"Claude Desktop not found on this computer. Install it from claude.ai/download, or use Claude Code below.":
-    c.connected?"Restart Claude Desktop to load StyleLock. In a chat, StyleLock's tools appear under the connectors menu.":"Adds StyleLock to Claude Desktop's settings (a backup is kept). Then restart Claude Desktop.";
-  $("clOn").disabled=!c.desktop_found||c.connected;$("clOff").disabled=!c.connected}
-$("clOn").onclick=async()=>{const r=await api("/api/claude/connect",{on:true});toast(r.ok?"Added to Claude Desktop — restart it":r.error);drawClaude()};
-$("clOff").onclick=async()=>{const r=await api("/api/claude/connect",{on:false});toast(r.ok?"Removed from Claude Desktop":r.error);drawClaude()};
-$("clCopy").onclick=()=>navigator.clipboard.writeText($("clCode").value).then(()=>toast("Copied"));
+function clRow(name,t,desc){const st=!t.installed?["no","✕","Not installed"]:t.connected?["ok","✓","Connected"]:["wait","!","Installed, not connected"];
+  return `<div class="clrow"><span class="st ${st[0]}">${st[1]}</span><div class="tx"><b>${name}</b><small>${st[2]} · ${desc}</small></div>${t.installed?"":`<a class="btn sm" href="${t.download}" target="_blank">Download</a>`}</div>`}
+let CL={};
+async function drawClaude(msg){CL=await get("/api/claude");$("aboutVer").textContent="v"+S.version;
+  $("clState").textContent=CL.connected?"Connected":"Not connected";$("clState").style.color=CL.connected?"var(--ok)":"var(--mut)";
+  $("clRows").innerHTML=clRow("Claude Desktop",CL.desktop,"the Claude app for Windows / Mac")+clRow("Claude Code",CL.code,"Claude in the terminal (optional)");
+  $("clOff").classList.toggle("hidden",!CL.connected);$("clRestart").classList.toggle("hidden",!(CL.desktop.connected&&CL.desktop.running));
+  $("clOn").textContent=CL.connected?"Reconnect":"Connect Claude";
+  if(msg!==undefined)$("clMsg").innerHTML=msg}
+$("clOn").onclick=async()=>{const b=$("clOn");b.disabled=true;const r=await api("/api/claude/connect",{on:true});b.disabled=false;
+  if(r.not_installed){drawClaude(`<div class="notice warn"><b>Claude isn't installed on this computer yet.</b><ol><li>Download and install <a href="https://claude.ai/download" target="_blank">Claude Desktop</a>.</li><li>Open it once and sign in.</li><li>Come back here and click <b>Connect Claude</b> again.</li></ol></div>`);return}
+  if(!r.ok){toast(r.error);return}
+  const restart=r.desktop.connected?(r.desktop.running?"<li>Click <b>Restart Claude Desktop</b> (or close and reopen Claude).</li>":"<li>Open Claude Desktop.</li>"):"";
+  drawClaude(`<div class="notice ok"><b>Connected to ${r.done.join(" and ")} ✓</b><ol>${restart}<li>In a chat, ask: <i>"List my StyleLock projects"</i> or <i>"Make a fire dragon icon in my Game Icons project"</i>.</li></ol></div>`)};
+$("clOff").onclick=async()=>{const r=await api("/api/claude/connect",{on:false});drawClaude(r.ok?`<div class="notice ok">StyleLock was removed from Claude. Restart Claude to apply.</div>`:"")};
+$("clRestart").onclick=async()=>{const r=await api("/api/claude/restart",{});toast(r.ok&&r.reopened?"Claude Desktop restarted":"Claude was closed — open it again from the Start menu");setTimeout(()=>drawClaude(),2500)};
 $("defModel").onchange=e=>api("/api/settings",{model:e.target.value}).then(loadState);
 $("defAspect").onchange=e=>api("/api/settings",{aspect:e.target.value}).then(loadState);
 

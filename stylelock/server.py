@@ -305,36 +305,120 @@ def mcp_command():
     return str(exe), [str(APP_DIR / "main.py"), "--mcp"]
 
 
-def claude_config_path():
+def _desktop_config_dirs():
+    """Every place Claude Desktop may keep its settings (normal installer + Microsoft Store/MSIX build)."""
+    dirs = []
     if sys.platform.startswith("win"):
-        return Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "Claude" / "claude_desktop_config.json"
+        appdata = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming"))
+        local = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
+        dirs.append(appdata / "Claude")
+        pk = local / "Packages"
+        if pk.is_dir():
+            dirs += [d / "LocalCache" / "Roaming" / "Claude" for d in pk.glob("*Claude*") if d.is_dir()]
+    elif sys.platform == "darwin":
+        dirs.append(Path.home() / "Library/Application Support/Claude")
+    else:
+        dirs.append(Path.home() / ".config/Claude")
+    return dirs
+
+
+def _desktop_installed():
+    if any(d.is_dir() for d in _desktop_config_dirs()):
+        return True
+    if sys.platform.startswith("win"):
+        local = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
+        if any(c.exists() for c in [local / "AnthropicClaude", local / "Programs" / "Claude"]):
+            return True
+        pk = local / "Packages"
+        return pk.is_dir() and any(pk.glob("*Claude*"))
     if sys.platform == "darwin":
-        return Path.home() / "Library/Application Support/Claude/claude_desktop_config.json"
-    return Path.home() / ".config/Claude/claude_desktop_config.json"
+        return Path("/Applications/Claude.app").exists()
+    return False
 
 
-def claude_status():
-    cfg = claude_config_path()
-    cmd, args = mcp_command()
-    connected = "stylelock" in jload(cfg, {}).get("mcpServers", {})
-    code_cmd = f'claude mcp add stylelock -s user -- "{cmd}" ' + " ".join(f'"{x}"' for x in args)
-    return {"desktop_found": cfg.parent.is_dir(), "connected": connected, "config": str(cfg), "claude_code": code_cmd}
+def _code_config():
+    """Claude Code keeps user-level MCP servers in ~/.claude.json (present once Claude Code has run)."""
+    return Path.home() / ".claude.json"
 
 
-def claude_connect(on=True):
-    cfg = claude_config_path()
-    if not cfg.parent.is_dir():
-        raise engine.EngineError("Claude Desktop is not installed on this computer (no Claude settings folder found).")
+def _code_installed():
+    if shutil.which("claude"):
+        return True
+    home = Path.home()
+    cands = [home / ".local" / "bin" / "claude.exe", home / ".local" / "bin" / "claude",
+             Path(os.environ.get("APPDATA", home)) / "npm" / "claude.cmd", home / ".claude" / "local" / "claude"]
+    return any(c.exists() for c in cands) or _code_config().exists()
+
+
+def _write_server(cfg, on):
     data = jload(cfg, {}) if cfg.exists() else {}
     if cfg.exists():
         shutil.copy(cfg, cfg.with_name(cfg.name + ".stylelock-backup"))
     servers = data.setdefault("mcpServers", {})
     if on:
         cmd, args = mcp_command()
-        servers["stylelock"] = {"command": cmd, "args": args}
+        servers["stylelock"] = {"command": cmd, "args": args} if cfg.name != ".claude.json" else {"type": "stdio", "command": cmd, "args": args, "env": {}}
     else:
         servers.pop("stylelock", None)
     jsave(cfg, data)
+
+
+def _connected(cfg):
+    return "stylelock" in jload(cfg, {}).get("mcpServers", {})
+
+
+def claude_running():
+    if not sys.platform.startswith("win"):
+        return False
+    try:
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Claude.exe", "/NH"], capture_output=True, text=True, timeout=10,
+                             creationflags=0x08000000).stdout
+        return "claude.exe" in out.lower()
+    except Exception:
+        return False
+
+
+def claude_status():
+    desk_dirs = [d for d in _desktop_config_dirs() if d.is_dir()]
+    desktop = {"installed": _desktop_installed(),
+               "connected": bool(desk_dirs) and all(_connected(d / "claude_desktop_config.json") for d in desk_dirs),
+               "running": claude_running(), "download": "https://claude.ai/download"}
+    code = {"installed": _code_installed(), "connected": _connected(_code_config()),
+            "download": "https://docs.claude.com/en/docs/claude-code/setup"}
+    return {"desktop": desktop, "code": code, "any_installed": desktop["installed"] or code["installed"],
+            "connected": desktop["connected"] or code["connected"]}
+
+
+def claude_connect(on=True):
+    """Connect (or disconnect) StyleLock to every Claude app found on this computer. No terminal needed."""
+    done, notes = [], []
+    desk_dirs = _desktop_config_dirs()
+    if _desktop_installed():
+        targets = [d for d in desk_dirs if d.is_dir()] or desk_dirs[:1]
+        for d in targets:
+            d.mkdir(parents=True, exist_ok=True)
+            _write_server(d / "claude_desktop_config.json", on)
+        done.append("Claude Desktop")
+    if _code_installed():
+        _write_server(_code_config(), on)
+        done.append("Claude Code")
+    if on and not done:
+        raise engine.EngineError("NOT_INSTALLED")
+    return done
+
+
+def restart_claude():
+    if not sys.platform.startswith("win"):
+        raise engine.EngineError("Restart Claude yourself on this system.")
+    flags = 0x08000000
+    subprocess.run(["taskkill", "/IM", "Claude.exe", "/F"], capture_output=True, creationflags=flags)
+    time.sleep(1.5)
+    local = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
+    for exe in [local / "AnthropicClaude" / "claude.exe", local / "Programs" / "Claude" / "Claude.exe"]:
+        if exe.exists():
+            subprocess.Popen([str(exe)], creationflags=flags)
+            return True
+    return False                                             # Store build: the user opens Claude again
 
 
 # ---------------------------------------------------------------- HTTP
@@ -425,8 +509,15 @@ class Handler(BaseHTTPRequestHandler):
             ok, msg = engine.verify(b.get("account_id") or s.get("account_id"), b.get("api_token") or s.get("api_token"))
             return self.send(200, {"ok": ok, "message": msg})
         if path == "/api/claude/connect":
-            claude_connect(bool(b.get("on", True)))
-            return self.send(200, {"ok": True, **claude_status()})
+            try:
+                done = claude_connect(bool(b.get("on", True)))
+            except engine.EngineError as e:
+                if str(e) == "NOT_INSTALLED":
+                    return self.send(200, {"ok": False, "not_installed": True, **claude_status()})
+                raise
+            return self.send(200, {"ok": True, "done": done, **claude_status()})
+        if path == "/api/claude/restart":
+            return self.send(200, {"ok": True, "reopened": restart_claude()})
         if path == "/api/projects/create":
             return self.send(200, {"ok": True, "id": new_project(b.get("name") or "New project", b.get("note", ""))})
         m = re.match(r"^/api/project/([^/]+)/(.+)$", path)
