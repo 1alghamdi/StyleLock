@@ -1,7 +1,8 @@
 name: Build Windows installer
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["stylelock/__init__.py"]   # bump __version__ -> new release
   workflow_dispatch:
 permissions:
   contents: write
@@ -36,9 +37,11 @@ jobs:
           name: StyleLock-Setup-${{ env.STYLELOCK_VERSION }}
           path: dist/StyleLock-Setup-*.exe
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.STYLELOCK_VERSION }}
+          name: StyleLock ${{ env.STYLELOCK_VERSION }}
+          make_latest: true
           files: dist/StyleLock-Setup-*.exe
           body: |
             **Download `StyleLock-Setup-${{ env.STYLELOCK_VERSION }}.exe` below and run it.** No admin rights needed.

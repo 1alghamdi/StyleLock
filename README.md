@@ -9,7 +9,7 @@ Each user connects **their own free Cloudflare account** (Workers AI, FLUX.2): 1
 2. If Windows shows "Windows protected your PC": **More info → Run anyway** (not code-signed yet).
 3. Open StyleLock → **Guide** for everything else. Projects live in `Documents\StyleLock` and survive updates/uninstall.
 
-Releases are built by GitHub Actions (`.github/workflows/build.yml`): push a tag `vX.Y.Z` → PyInstaller + Inno Setup → installer attached to the release.
+Releases are built by GitHub Actions (`.github/workflows/build.yml`): bump `__version__` in `stylelock/__init__.py` and push to main → PyInstaller + Inno Setup → installer attached to the release.
 
 ## Run (dev)
 ```
