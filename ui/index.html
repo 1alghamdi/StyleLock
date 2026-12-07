@@ -192,6 +192,10 @@ summary .chev{transform:rotate(180deg)}details[open] summary .chev{transform:rot
 a{color:#a5b4fc}
 .msg{margin-top:10px;font-size:13px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:1000px){.g2{grid-template-columns:1fr}}
+.guide h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:10px}.guide h2 .n{width:26px;height:26px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.guide .card{margin-bottom:18px}.guide p{color:var(--mut);margin:6px 0}.guide code{background:#0d1022;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px;color:var(--txt)}
+.guide .ex{background:#0d1022;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;color:var(--txt);font-size:13px}
+.guide .faq b{color:var(--txt);display:block;margin-top:12px}.guide .faq span{color:var(--mut)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .credit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);text-align:center}.credit b{color:var(--mut);font-weight:600}
 .clrow{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#0d1022;border:1px solid var(--line2);border-radius:12px;margin-bottom:8px}
@@ -225,6 +229,7 @@ a{color:#a5b4fc}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
 </svg>
 
@@ -240,6 +245,7 @@ a{color:#a5b4fc}
       <div class="t"><span id="mLeft"></span></div>
     </div>
     <button class="navbtn" id="navHome" onclick="goHome()"><svg class="i"><use href="#i-home"/></svg>All projects</button>
+    <button class="navbtn" id="navGuide" onclick="show('guide')"><svg class="i"><use href="#i-book"/></svg>Guide</button>
     <button class="navbtn" id="navSet" onclick="goSettings()"><svg class="i"><use href="#i-gear"/></svg>Settings<span class="dot" id="dot"></span></button>
     <div class="credit">Developed by <b>Ali Alghamdi</b></div>
   </div>
@@ -317,6 +323,67 @@ a{color:#a5b4fc}
     </div>
   </div>
 </section>
+
+<!-- GUIDE -->
+<section class="view scroll guide" id="v-guide"><div class="page">
+  <h1>Guide</h1><p class="sub">Everything you need, step by step. No need to ask anyone.</p>
+
+  <div class="card"><h2><span class="n">1</span>Connect your free Cloudflare account (once)</h2>
+    <p>StyleLock makes images with your own free Cloudflare account. Nobody else's account is used.</p>
+    <ol class="steps">
+      <li>Sign up free at <a href="https://dash.cloudflare.com/sign-up" target="_blank">dash.cloudflare.com</a>.</li>
+      <li><b>Account ID:</b> Account home → ⋯ next to your account name → Copy account ID.</li>
+      <li><b>API Token:</b> Profile icon → My Profile → API Tokens → Create Token → template <b>Workers AI</b> → Continue → Create Token. Copy it (it's shown once).</li>
+      <li>Open <b>Settings</b> here, paste both, click <b>Save &amp; test</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card"><h2><span class="n">2</span>Make your first images</h2>
+    <ol class="steps">
+      <li><b>New project</b> (left sidebar). One project = one style.</li>
+      <li>Open the <b>References</b> tab and upload 1–4 images in the style you want. Only <b>active</b> references (max 4) are used; click one to switch it on/off.</li>
+      <li>Optional: write a <b>style note</b> (e.g. "flat game icon, thick black outline, transparent background"). It's added to every prompt.</li>
+      <li>Type what you want in the box at the bottom and press <b>Ctrl + Enter</b>.</li>
+      <li>Hover an image to: favorite ★, use it as a reference, reuse its prompt, open the file, or delete it.</li>
+    </ol>
+    <div class="hint" style="line-height:1.8"><b>Quality</b> ≈ 7 images/day free · <b>Fast</b> ≈ 95/day · resets 00:00 UTC (3:00 AM Riyadh). The bar in the sidebar shows what's left.<br><b>Transparent</b> removes a white background. Works best if your prompt says "on a plain white background".</div>
+  </div>
+
+  <div class="card"><h2><span class="n">3</span>Use it from the Claude app on your computer</h2>
+    <p>Lets you ask Claude in a chat, and it generates with your project's references.</p>
+    <ol class="steps">
+      <li>Install <a href="https://claude.ai/download" target="_blank">Claude Desktop</a> and sign in.</li>
+      <li>In StyleLock: <b>Settings → Connect Claude</b>. It finds Claude and sets everything up.</li>
+      <li>Click <b>Restart Claude Desktop</b> (or quit Claude fully from the tray and open it again).</li>
+      <li>In a new Claude chat, just ask:</li>
+    </ol>
+    <div class="ex">Make a fire dragon icon in my "Game Icons" project</div>
+    <div class="hint">StyleLock must have been opened at least once on this computer.</div>
+  </div>
+
+  <div class="card"><h2><span class="n">4</span>Use it from Claude on the web or phone (cloud)</h2>
+    <p>A cloud chat can drive StyleLock on your computer, as long as that computer is on and linked.</p>
+    <ol class="steps">
+      <li>On your computer: keep <b>Claude Desktop</b> open and signed in (same account).</li>
+      <li><b>Allow Cloudflare:</b> claude.ai → <b>Settings → Capabilities</b> → turn on <b>Use the internet while making files</b> → <b>Allowed websites → Manage</b> → add <code>api.cloudflare.com</code> (or choose Any website).</li>
+      <li>Start a <b>new chat</b> after changing that setting (old chats don't pick it up).</li>
+      <li><b>Link the chat to your computer:</b> open the chat in Claude Desktop → <b>Link to this computer</b>. Or start the task from Claude Desktop with your computer selected.</li>
+      <li>On first use Claude asks to access two folders: <code>Documents\StyleLock</code> (your projects) and the StyleLock app folder. Click <b>Allow</b>.</li>
+      <li>Optional, recommended: add the StyleLock skill (the <code>skill</code> folder inside the app) to Claude, so it knows the steps by itself.</li>
+    </ol>
+    <div class="ex">Use StyleLock: make a cup of Arabic coffee in my "Test 1" project</div>
+  </div>
+
+  <div class="card faq"><h2><span class="n">?</span>Problems</h2>
+    <b>Claude shows "0 tools" or doesn't see StyleLock</b><span>Update StyleLock to the latest version, click Connect Claude again, then fully restart Claude Desktop.</span>
+    <b>"'claude' is not recognized" in a terminal</b><span>You don't need the terminal. Use Settings → Connect Claude.</span>
+    <b>Cloud chat says the computer is "Not connected"</b><span>Open Claude Desktop on the computer, make sure it's online and awake, and use the same account.</span>
+    <b>Cloud chat can't reach Cloudflare</b><span>Add <code>api.cloudflare.com</code> to Allowed websites (step 4.2), then open a new chat.</span>
+    <b>"Daily limit reached"</b><span>Free quota is used up. Wait until 00:00 UTC, switch to Fast, or upgrade Cloudflare Workers Paid ($5/month).</span>
+    <b>White edges on transparent images</b><span>Ask for "plain white background" in the prompt, then use Transparent.</span>
+    <b>The style doesn't match</b><span>Use 2–4 clear references of the same style, and switch off references that don't fit.</span>
+  </div>
+</div></section>
 
 <!-- SETTINGS -->
 <section class="view scroll" id="v-settings"><div class="page">
@@ -410,7 +477,7 @@ function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">"
 function ago(iso){if(!iso)return"";const d=(Date.now()-new Date(iso))/1000;if(d<60)return"just now";if(d<3600)return`${Math.floor(d/60)}m ago`;if(d<86400)return`${Math.floor(d/3600)}h ago`;return`${Math.floor(d/86400)}d ago`}
 function closeM(id){$(id).classList.remove("on")}
 function confirmBox(t,s){return new Promise(r=>{$("cfT").textContent=t;$("cfS").textContent=s;$("mConfirm").classList.add("on");$("cfOk").onclick=()=>{closeM("mConfirm");r(true)}})}
-function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id=="v-"+v));$("navHome").classList.toggle("on",v=="home");$("navSet").classList.toggle("on",v=="settings")}
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id=="v-"+v));$("navHome").classList.toggle("on",v=="home");$("navSet").classList.toggle("on",v=="settings");$("navGuide").classList.toggle("on",v=="guide")}
 
 /* ---------- global state ---------- */
 async function loadState(){
