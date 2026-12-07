@@ -12,9 +12,9 @@ Use the tools directly: `list_projects`, `create_project`, `generate_image`, `ad
 
 ## Route 2 — cloud chat linked to the user's computer (remote device tools are present)
 The device shell is a Linux VM on the user's computer; it only sees folders the user connected (mounted at `$HOME/mnt/<folder>`). Windows programs and paths in `app.json` don't run there.
-1. Request folder access once for `~/Documents/StyleLock` and the StyleLock app folder (the one containing `cli.py`, e.g. `~/Downloads/StyleLock-main`). Find `cli.py` under `$HOME/mnt/` with `find $HOME/mnt -maxdepth 3 -name cli.py`.
+1. Request folder access once for `~/Documents/StyleLock`. StyleLock keeps a Python copy of its engine there: `$HOME/mnt/StyleLock/engine/cli.py`. (An old source install without it: also request the app folder and find `cli.py` with `find $HOME/mnt -maxdepth 4 -name cli.py`.)
 2. Run it with the data folder pointed at the mount (quote every part):
-   `cd <folder with cli.py> && STYLELOCK_HOME=$HOME/mnt/StyleLock python3 cli.py ...`
+   `cd $HOME/mnt/StyleLock/engine && STYLELOCK_HOME=$HOME/mnt/StyleLock python3 cli.py ...`
    - list projects: `--list`
    - generate: `--project "<name>" [--create] [--count N] [--transparent] [--model klein-4b|klein-9b|dev] [--aspect 1:1|16:9|9:16|4:3|3:4] "<prompt in English>"`
    - add a reference first: add `--ref "<image path>"`

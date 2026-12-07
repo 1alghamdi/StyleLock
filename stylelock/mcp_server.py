@@ -1,6 +1,6 @@
 """StyleLock MCP server (stdio). Lets Claude Desktop / Claude Code generate images with StyleLock projects.
 Run: StyleLock.exe --mcp   (or: python main.py --mcp)"""
-import base64, io, json, shutil, sys, threading, time
+import base64, io, json, os, shutil, sys, threading, time
 from pathlib import Path
 
 from PIL import Image
@@ -146,8 +146,15 @@ def handle(msg):
 def run():
     # Windows pipes default to the ANSI code page (cp1252), which crashes on non-ASCII text.
     # Speak raw UTF-8 bytes on stdin/stdout and escape non-ASCII in JSON so it can never fail.
-    inp = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", errors="replace")
-    out = sys.stdout.buffer
+    if sys.stdin is None or sys.stdout is None:     # windowed .exe: attach to the inherited pipe handles
+        import ctypes, msvcrt
+        k = ctypes.windll.kernel32
+        sys.stdin = open(msvcrt.open_osfhandle(k.GetStdHandle(-10), os.O_RDONLY), "rb", closefd=False)
+        sys.stdout = open(msvcrt.open_osfhandle(k.GetStdHandle(-11), 0), "wb", closefd=False)
+        if sys.stderr is None:
+            sys.stderr = open(os.devnull, "w")
+    inp = io.TextIOWrapper(getattr(sys.stdin, "buffer", sys.stdin), encoding="utf-8", errors="replace")
+    out = getattr(sys.stdout, "buffer", sys.stdout)
     try:
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     except Exception:

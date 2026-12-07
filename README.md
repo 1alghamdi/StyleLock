@@ -4,6 +4,13 @@ Desktop app that makes new images **in the same style as your own images**. Pick
 
 Each user connects **their own free Cloudflare account** (Workers AI, FLUX.2): 10,000 neurons/day ≈ 7 high-quality or ≈ 95 fast images per day. Keys are stored only on the user's computer.
 
+## Install (Windows)
+1. Download **StyleLock-Setup-x.y.z.exe** from [Releases](https://github.com/1alghamdi/StyleLock/releases/latest) and run it (no admin needed).
+2. If Windows shows "Windows protected your PC": **More info → Run anyway** (not code-signed yet).
+3. Open StyleLock → **Guide** for everything else. Projects live in `Documents\StyleLock` and survive updates/uninstall.
+
+Releases are built by GitHub Actions (`.github/workflows/build.yml`): push a tag `vX.Y.Z` → PyInstaller + Inno Setup → installer attached to the release.
+
 ## Run (dev)
 ```
 pip install -r requirements.txt

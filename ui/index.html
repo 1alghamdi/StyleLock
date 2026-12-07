@@ -328,6 +328,14 @@ a{color:#a5b4fc}
 <section class="view scroll guide" id="v-guide"><div class="page">
   <h1>Guide</h1><p class="sub">Everything you need, step by step. No need to ask anyone.</p>
 
+  <div class="card"><h2><span class="n">0</span>Install &amp; update</h2>
+    <ol class="steps">
+      <li>Download <b>StyleLock-Setup.exe</b> from <a href="https://github.com/1alghamdi/StyleLock/releases/latest" target="_blank">github.com/1alghamdi/StyleLock/releases</a> and run it. No admin rights needed.</li>
+      <li>If Windows shows <b>"Windows protected your PC"</b>: click <b>More info → Run anyway</b> (the app isn't code-signed yet).</li>
+      <li>To update: run the newer installer. Your projects in <code>Documents\StyleLock</code> are kept (also when you uninstall).</li>
+    </ol>
+  </div>
+
   <div class="card"><h2><span class="n">1</span>Connect your free Cloudflare account (once)</h2>
     <p>StyleLock makes images with your own free Cloudflare account. Nobody else's account is used.</p>
     <ol class="steps">
@@ -368,8 +376,8 @@ a{color:#a5b4fc}
       <li><b>Allow Cloudflare:</b> claude.ai → <b>Settings → Capabilities</b> → turn on <b>Use the internet while making files</b> → <b>Allowed websites → Manage</b> → add <code>api.cloudflare.com</code> (or choose Any website).</li>
       <li>Start a <b>new chat</b> after changing that setting (old chats don't pick it up).</li>
       <li><b>Link the chat to your computer:</b> open the chat in Claude Desktop → <b>Link to this computer</b>. Or start the task from Claude Desktop with your computer selected.</li>
-      <li>On first use Claude asks to access two folders: <code>Documents\StyleLock</code> (your projects) and the StyleLock app folder. Click <b>Allow</b>.</li>
-      <li>Optional, recommended: add the StyleLock skill (the <code>skill</code> folder inside the app) to Claude, so it knows the steps by itself.</li>
+      <li>On first use Claude asks to access <code>Documents\StyleLock</code> (your projects). Click <b>Allow</b>. That's the only folder it needs.</li>
+      <li>Optional, recommended: add the StyleLock skill to Claude (<a href="https://github.com/1alghamdi/StyleLock/tree/main/skill" target="_blank">skill folder on GitHub</a>), so it knows the steps by itself.</li>
     </ol>
     <div class="ex">Use StyleLock: make a cup of Arabic coffee in my "Test 1" project</div>
   </div>

@@ -1,0 +1,47 @@
+name: Build Windows installer
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        run: pip install -r requirements.txt pyinstaller==6.11.1
+      - name: Version
+        shell: bash
+        run: echo "STYLELOCK_VERSION=$(python build_win/make_version.py)" >> $GITHUB_ENV
+      - name: PyInstaller
+        run: pyinstaller --noconfirm --clean --distpath dist --workpath build build_win/StyleLock.spec
+      - name: Smoke test (MCP + CLI)
+        shell: bash
+        run: |
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n' | STYLELOCK_HOME="$RUNNER_TEMP/sl" timeout 60 dist/StyleLock/StyleLock-cli.exe --mcp | tee mcp.txt
+          grep -q generate_image mcp.txt
+          STYLELOCK_HOME="$RUNNER_TEMP/sl" dist/StyleLock/StyleLock-cli.exe --cli --list
+          test -f dist/StyleLock/_internal/engine/cli.py
+          test -f dist/StyleLock/_internal/ui/index.html
+      - name: Inno Setup
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" build_win\StyleLock.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StyleLock-Setup-${{ env.STYLELOCK_VERSION }}
+          path: dist/StyleLock-Setup-*.exe
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/StyleLock-Setup-*.exe
+          body: |
+            **Download `StyleLock-Setup-${{ env.STYLELOCK_VERSION }}.exe` below and run it.** No admin rights needed.
+            Windows may show "Windows protected your PC" (the app isn't code-signed yet): click **More info → Run anyway**.
+            Your projects stay in `Documents\StyleLock` (kept on update and uninstall).
+            Developed by Ali Alghamdi

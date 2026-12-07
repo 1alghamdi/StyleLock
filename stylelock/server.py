@@ -272,10 +272,37 @@ def worker():
 
 
 # ---------------------------------------------------------------- first run / migration
+def _cli_exe():
+    """Console twin of the windowed StyleLock.exe (stdio works reliably in a console exe)."""
+    c = Path(sys.executable).with_name("StyleLock-cli.exe")
+    return c if c.is_file() else Path(sys.executable)
+
+
+def sync_engine():
+    """Keep a plain-Python copy of the engine in the data folder (HOME/engine).
+    A cloud Claude chat linked to this computer only sees folders the user shares; with this copy,
+    sharing Documents/StyleLock alone is enough for it to run `python3 engine/cli.py`."""
+    src = APP_DIR / "engine" if (APP_DIR / "engine" / "cli.py").is_file() else APP_DIR
+    dst = HOME / "engine"
+    try:
+        stamp = dst / "VERSION"
+        if stamp.is_file() and stamp.read_text().strip() == __version__:
+            return
+        (dst / "stylelock").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src / "cli.py", dst / "cli.py")
+        for f in (src / "stylelock").glob("*.py"):
+            shutil.copy2(f, dst / "stylelock" / f.name)
+        stamp.write_text(__version__)
+    except Exception:
+        pass
+
+
 def write_app_info():
     """Tell other tools (Claude skills, scripts) where StyleLock is installed and how to run its CLI."""
+    if os.environ.get("STYLELOCK_HOME"):          # run from elsewhere (e.g. a linked cloud chat): don't overwrite
+        return
     if getattr(sys, "frozen", False):
-        cli = [sys.executable, "--cli"]
+        cli = [str(_cli_exe()), "--cli"]
     else:
         exe = Path(sys.executable)
         if exe.name.lower() == "pythonw.exe" and (exe.parent / "python.exe").exists():
@@ -283,9 +310,10 @@ def write_app_info():
         cli = [str(exe), str(APP_DIR / "cli.py")]
     try:
         jsave(HOME / "app.json", {"version": __version__, "app_dir": str(APP_DIR), "cli": cli, "home": str(HOME),
-                                  "updated": now()})
+                                  "engine": str(HOME / "engine" / "cli.py"), "updated": now()})
     except Exception:
         pass
+    sync_engine()
 
 
 def init_home():
@@ -315,7 +343,7 @@ def init_home():
 def mcp_command():
     """Command that starts StyleLock's MCP server (works for the .exe and for a Python checkout)."""
     if getattr(sys, "frozen", False):
-        return sys.executable, ["--mcp"]
+        return str(_cli_exe()), ["--mcp"]
     exe = Path(sys.executable)
     if exe.name.lower() == "pythonw.exe" and (exe.parent / "python.exe").exists():
         exe = exe.parent / "python.exe"                      # MCP needs a console interpreter for stdio
