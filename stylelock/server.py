@@ -61,10 +61,10 @@ def safe_file(name, default="image"):
 
 def pdir(pid):
     if not PID_RE.match(pid or ""):
-        raise engine.EngineError("مشروع غير صالح")
+        raise engine.EngineError("Invalid project")
     d = PROJECTS / pid
     if not (d / "project.json").is_file():
-        raise engine.EngineError("المشروع غير موجود")
+        raise engine.EngineError("Project not found")
     return d
 
 
@@ -130,7 +130,7 @@ def new_project(name, note=""):
     (d / "Images").mkdir()
     s = settings()
     prefs = dict(DEFAULT_PREFS, model=s.get("model", "klein-9b"), aspect=s.get("aspect", "1:1"))
-    jsave(d / "project.json", {"name": name.strip()[:60] or "مشروع", "note": note, "created": now(), "updated": now(),
+    jsave(d / "project.json", {"name": name.strip()[:60] or "Project", "note": note, "created": now(), "updated": now(),
                               "prefs": prefs, "refs_off": [], "favorites": [], "draft": ""})
     return pid
 
@@ -215,10 +215,10 @@ def submit_job(pid, b):
     d = pdir(pid)
     prompt = (b.get("prompt") or "").strip()
     if not prompt:
-        raise engine.EngineError("اكتب وصف الصورة")
+        raise engine.EngineError("Write a prompt")
     s = settings()
     if not (s.get("account_id") and s.get("api_token")):
-        raise engine.EngineError("اربط حسابك في Cloudflare من الإعدادات أول")
+        raise engine.EngineError("Connect your Cloudflare account in Settings first")
     p = jload(d / "project.json", {})
     note = (p.get("note") or "").strip()
     refs = [n for n in b.get("refs", []) if IMG_RE.match(n) and (d / "References" / n).is_file()][:engine.MAX_REFS]
@@ -268,7 +268,7 @@ def worker():
         except engine.EngineError as e:
             job["status"], job["error"] = "error", str(e)
         except Exception as e:
-            job["status"], job["error"] = "error", f"خطأ غير متوقع: {e}"
+            job["status"], job["error"] = "error", f"Unexpected error: {e}"
 
 
 # ---------------------------------------------------------------- first run / migration
@@ -285,13 +285,56 @@ def init_home():
         jsave(SETTINGS, s)
     old_refs, old_imgs = HOME / "References", HOME / "Images"     # v0.2 layout -> one project
     if (old_refs.is_dir() or old_imgs.is_dir()) and not any(PROJECTS.iterdir()):
-        pid = new_project("مشروعي الأول")
+        pid = new_project("My first project")
         for src, dst in [(old_refs, "References"), (old_imgs, "Images")]:
             if src.is_dir():
                 for f in src.iterdir():
                     if f.is_file():
                         shutil.move(str(f), PROJECTS / pid / dst / f.name)
                 shutil.rmtree(src, ignore_errors=True)
+
+
+# ---------------------------------------------------------------- Claude connection (MCP)
+def mcp_command():
+    """Command that starts StyleLock's MCP server (works for the .exe and for a Python checkout)."""
+    if getattr(sys, "frozen", False):
+        return sys.executable, ["--mcp"]
+    exe = Path(sys.executable)
+    if exe.name.lower() == "pythonw.exe" and (exe.parent / "python.exe").exists():
+        exe = exe.parent / "python.exe"                      # MCP needs a console interpreter for stdio
+    return str(exe), [str(APP_DIR / "main.py"), "--mcp"]
+
+
+def claude_config_path():
+    if sys.platform.startswith("win"):
+        return Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming")) / "Claude" / "claude_desktop_config.json"
+    if sys.platform == "darwin":
+        return Path.home() / "Library/Application Support/Claude/claude_desktop_config.json"
+    return Path.home() / ".config/Claude/claude_desktop_config.json"
+
+
+def claude_status():
+    cfg = claude_config_path()
+    cmd, args = mcp_command()
+    connected = "stylelock" in jload(cfg, {}).get("mcpServers", {})
+    code_cmd = f'claude mcp add stylelock -s user -- "{cmd}" ' + " ".join(f'"{x}"' for x in args)
+    return {"desktop_found": cfg.parent.is_dir(), "connected": connected, "config": str(cfg), "claude_code": code_cmd}
+
+
+def claude_connect(on=True):
+    cfg = claude_config_path()
+    if not cfg.parent.is_dir():
+        raise engine.EngineError("Claude Desktop is not installed on this computer (no Claude settings folder found).")
+    data = jload(cfg, {}) if cfg.exists() else {}
+    if cfg.exists():
+        shutil.copy(cfg, cfg.with_name(cfg.name + ".stylelock-backup"))
+    servers = data.setdefault("mcpServers", {})
+    if on:
+        cmd, args = mcp_command()
+        servers["stylelock"] = {"command": cmd, "args": args}
+    else:
+        servers.pop("stylelock", None)
+    jsave(cfg, data)
 
 
 # ---------------------------------------------------------------- HTTP
@@ -325,6 +368,8 @@ class Handler(BaseHTTPRequestHandler):
                 f = ASSETS / path[7:]
                 if f.is_file() and f.parent == ASSETS:
                     return self.send(200, f.read_bytes(), "image/png" if f.suffix == ".png" else "image/svg+xml")
+            if path == "/api/claude":
+                return self.send(200, claude_status())
             if path == "/api/state":
                 s = settings()
                 return self.send(200, {"version": __version__, "home": str(HOME),
@@ -357,13 +402,13 @@ class Handler(BaseHTTPRequestHandler):
         try:
             b = self.body()
         except Exception:
-            return self.send(400, {"ok": False, "error": "طلب غير صالح"})
+            return self.send(400, {"ok": False, "error": "Bad request"})
         try:
             return self.route(path, b)
         except engine.EngineError as e:
             return self.send(200, {"ok": False, "error": str(e)})
         except Exception as e:
-            return self.send(200, {"ok": False, "error": f"خطأ: {e}"})
+            return self.send(200, {"ok": False, "error": f"Error: {e}"})
 
     def route(self, path, b):
         if path == "/api/settings":
@@ -379,8 +424,11 @@ class Handler(BaseHTTPRequestHandler):
             s = settings()
             ok, msg = engine.verify(b.get("account_id") or s.get("account_id"), b.get("api_token") or s.get("api_token"))
             return self.send(200, {"ok": ok, "message": msg})
+        if path == "/api/claude/connect":
+            claude_connect(bool(b.get("on", True)))
+            return self.send(200, {"ok": True, **claude_status()})
         if path == "/api/projects/create":
-            return self.send(200, {"ok": True, "id": new_project(b.get("name") or "مشروع جديد", b.get("note", ""))})
+            return self.send(200, {"ok": True, "id": new_project(b.get("name") or "New project", b.get("note", ""))})
         m = re.match(r"^/api/project/([^/]+)/(.+)$", path)
         if not m:
             return self.send(404, {"ok": False})
@@ -399,9 +447,9 @@ class Handler(BaseHTTPRequestHandler):
                     shutil.copytree(d, target)
                     shutil.rmtree(d, ignore_errors=True)
                 except Exception as e:
-                    raise engine.EngineError(f"ما قدرت أحذف المشروع. سكّر أي مجلد أو صورة مفتوحة منه وجرب مرة ثانية. ({e})")
+                    raise engine.EngineError(f"Could not delete the project. Close any folder or image from it and try again. ({e})")
             if d.exists():
-                raise engine.EngineError("بعض ملفات المشروع مفتوحة في برنامج ثاني. سكّرها وجرب مرة ثانية.")
+                raise engine.EngineError("Some project files are open in another program. Close them and try again.")
             return self.send(200, {"ok": True})
         if act == "generate":
             job = submit_job(pid, b)
@@ -432,7 +480,7 @@ class Handler(BaseHTTPRequestHandler):
                 shutil.copy(src, d / "References" / src.name)
                 touch(pid)
                 return self.send(200, {"ok": True})
-            return self.send(200, {"ok": False, "error": "الصورة غير موجودة"})
+            return self.send(200, {"ok": False, "error": "Image not found"})
         if act == "image_delete":
             for n in b.get("names", [b.get("name", "")]):
                 f = d / "Images" / n
@@ -445,7 +493,7 @@ class Handler(BaseHTTPRequestHandler):
         if act == "image_clean":
             src = d / "Images" / b.get("name", "")
             if not (IMG_RE.match(src.name) and src.is_file()):
-                return self.send(200, {"ok": False, "error": "الصورة غير موجودة"})
+                return self.send(200, {"ok": False, "error": "Image not found"})
             dst = Path(engine.clean_file(src))
             meta = jload(src.with_suffix(".json"), {})
             meta.update({"transparent": True, "cleaned_from": src.name, "time": now()})

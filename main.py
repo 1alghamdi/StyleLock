@@ -2,6 +2,11 @@
 import os, shutil, subprocess, sys, time
 from pathlib import Path
 
+if "--mcp" in sys.argv:                  # started by Claude: speak MCP on stdio, no window
+    from stylelock.mcp_server import run
+    run()
+    sys.exit(0)
+
 from stylelock.server import start, ASSETS
 
 W, H = 1280, 820

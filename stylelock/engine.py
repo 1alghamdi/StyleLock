@@ -7,9 +7,9 @@ from PIL import Image, ImageDraw, ImageFilter
 
 API = "https://api.cloudflare.com/client/v4"
 MODELS = {
-    "klein-9b": {"id": "@cf/black-forest-labs/flux-2-klein-9b", "label": "جودة عالية", "free_per_day": 7},
-    "klein-4b": {"id": "@cf/black-forest-labs/flux-2-klein-4b", "label": "سريع ورخيص", "free_per_day": 95},
-    "dev":      {"id": "@cf/black-forest-labs/flux-2-dev",      "label": "الأقوى",      "free_per_day": 20},
+    "klein-9b": {"id": "@cf/black-forest-labs/flux-2-klein-9b", "label": "Quality", "free_per_day": 7},
+    "klein-4b": {"id": "@cf/black-forest-labs/flux-2-klein-4b", "label": "Fast", "free_per_day": 95},
+    "dev":      {"id": "@cf/black-forest-labs/flux-2-dev",      "label": "Max",        "free_per_day": 20},
 }
 ASPECTS = {"1:1": (1024, 1024), "16:9": (1280, 720), "9:16": (720, 1280), "4:3": (1152, 864), "3:4": (864, 1152)}
 MAX_REFS = 4
@@ -44,15 +44,15 @@ def _cf_error(r):
     except ValueError:
         msgs = r.text[:300]
     if r.status_code in (401, 403):
-        return EngineError("المفتاح غير صحيح أو ما عنده صلاحية Workers AI. راجع الإعدادات. (" + msgs + ")")
+        return EngineError("The token is wrong or has no Workers AI permission. Check Settings. (" + msgs + ")")
     if r.status_code == 429 or "neuron" in msgs.lower() or "limit" in msgs.lower():
-        return EngineError("خلص الحد اليومي المجاني. يتجدد 00:00 UTC (3 الفجر بتوقيت السعودية). (" + msgs + ")")
+        return EngineError("Daily free limit reached. It resets at 00:00 UTC. (" + msgs + ")")
     return EngineError(f"Cloudflare {r.status_code}: {msgs}")
 
 
 def call_cloudflare(account, token, model_key, prompt, refs, width, height, seed=None, steps=None):
     if not account or not token:
-        raise EngineError("حط Account ID و API Token في الإعدادات أول.")
+        raise EngineError("Add your Account ID and API Token in Settings first.")
     url = f"{API}/accounts/{account}/ai/run/{MODELS[model_key]['id']}"
     form = {"prompt": (None, prompt), "width": (None, str(width)), "height": (None, str(height))}
     if seed is not None:
@@ -64,27 +64,27 @@ def call_cloudflare(account, token, model_key, prompt, refs, width, height, seed
     try:
         r = requests.post(url, headers={"Authorization": f"Bearer {token}"}, files=form, timeout=180)
     except requests.RequestException as e:
-        raise EngineError(f"ما قدرت أتصل بـ Cloudflare: {e}")
+        raise EngineError(f"Could not reach Cloudflare: {e}")
     if not r.ok:
         raise _cf_error(r)
     js = r.json()
     img_b64 = (js.get("result") or {}).get("image") or js.get("image")
     if not img_b64:
-        raise EngineError(f"ما رجعت صورة: {str(js)[:300]}")
+        raise EngineError(f"No image returned: {str(js)[:300]}")
     return base64.b64decode(img_b64)
 
 
 def verify(account, token):
     """Check the token works for Workers AI on this account."""
     if not account or not token:
-        return False, "ناقص Account ID أو Token"
+        return False, "Account ID or Token is missing"
     try:
         r = requests.get(f"{API}/accounts/{account}/ai/models/search", params={"per_page": 1},
                          headers={"Authorization": f"Bearer {token}"}, timeout=20)
     except requests.RequestException as e:
-        return False, f"ما قدرت أتصل: {e}"
+        return False, f"Could not connect: {e}"
     if r.ok:
-        return True, "تمام، الحساب شغال"
+        return True, "Connected — your account works"
     return False, str(_cf_error(r))
 
 
@@ -159,7 +159,7 @@ def generate(account, token, prompt, ref_paths=(), model="klein-9b", aspect="1:1
              transparent=False, seed=None, steps=None, lock_style=True, out_dir=None, name="image"):
     """Generate images. Returns list of dicts {path, seed, seconds}."""
     if model not in MODELS:
-        raise EngineError("نموذج غير معروف")
+        raise EngineError("Unknown model")
     ref_paths = list(ref_paths)[:MAX_REFS]
     refs = [prep_ref(p) for p in ref_paths]
     full = (STYLE_LOCK_PREFIX + prompt) if (refs and lock_style) else prompt

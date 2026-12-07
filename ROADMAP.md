@@ -20,8 +20,13 @@
 - [x] Lightbox: details, prev/next, reuse settings, copy prompt, add as reference, remove background, show in folder
 - [x] Daily free-usage meter (local estimate)
 
+## v0.4 — English + Claude
+- [x] Whole app in English (LTR)
+- [x] "Developed by Ali Alghamdi" (sidebar + About)
+- [x] MCP server (`--mcp`): list/create projects, generate with project references, add reference, remove background
+- [x] One-click "Connect to Claude Desktop" (edits its config with a backup) + Claude Code command
+
 ## Next
 - [ ] Windows installer: one `StyleLock-Setup.exe` (PyInstaller + Inno Setup), Start-menu icon, no Python needed
 - [ ] First-run wizard: explain Cloudflare, open sign-up, guide the user to make their own token, test it, save it locally (each user uses their own account)
-- [ ] Claude integration: skill that calls the installed app
 - [ ] (user's list of improvements)

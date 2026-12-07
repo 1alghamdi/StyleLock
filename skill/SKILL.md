@@ -5,6 +5,8 @@ description: Generate images that match the style of reference images, for free,
 
 # StyleLock
 
+Preferred: if the `stylelock` MCP tools are available (list_projects, generate_image ...), use them instead of the command line below.
+
 StyleLock is installed on the user's computer. Its data lives in `Documents/StyleLock/`:
 `Projects/<id>/` (each with `References/`, `Images/` + a .json per image, `project.json`), `settings.json` (Cloudflare keys — never print them).
 

@@ -13,12 +13,23 @@ Opens in its own window (pywebview / Edge WebView2). Falls back to an Edge/Chrom
 
 Data: `Documents/StyleLock/` → `Projects/<id>/{References,Images,project.json}`, `settings.json`, `usage.json` (override with `STYLELOCK_HOME`).
 
+## Use it from Claude
+StyleLock includes an MCP server, so Claude can generate images with your projects from a chat.
+- **Claude Desktop:** Settings → *Use StyleLock from Claude* → **Connect to Claude Desktop**, then restart Claude Desktop.
+- **Claude Code:** copy the command shown in the same card (`claude mcp add stylelock ...`) and run it once.
+
+Tools: `list_projects`, `create_project`, `generate_image`, `add_reference`, `remove_background`.
+
 ## Structure
 - `main.py` — launcher (own window)
 - `stylelock/engine.py` — Cloudflare calls, reference prep, transparent background
 - `stylelock/server.py` — local API on 127.0.0.1, projects, background job queue, thumbnails, usage meter
-- `ui/index.html` — the interface (Arabic, RTL)
+- `ui/index.html` — the interface
+- `stylelock/mcp_server.py` — MCP server for Claude (`main.py --mcp`)
 - `cli.py` + `skill/SKILL.md` — command line and Claude skill
 - `assets/` — logo and icon
 
 See [ROADMAP.md](ROADMAP.md).
+
+---
+Developed by **Ali Alghamdi**.

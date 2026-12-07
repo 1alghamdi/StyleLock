@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -22,7 +22,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .hidden{display:none!important}
 
 /* ---------- sidebar ---------- */
-aside{width:250px;flex:none;background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column}
+aside{width:250px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;cursor:pointer}
 .brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 4px 14px #6d4ee855}
 .brand b{font-size:17px}.brand small{display:block;color:var(--dim);font-size:11px;margin-top:-2px}
@@ -32,7 +32,7 @@ aside{width:250px;flex:none;background:var(--side);border-left:1px solid var(--l
 .plist{flex:1;overflow:auto;padding:0 8px}
 .pitem{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;cursor:pointer;color:var(--mut);margin-bottom:2px}
 .pitem:hover{background:#141833;color:var(--txt)}
-.pitem.on{background:var(--panel2);color:#fff;box-shadow:inset -3px 0 0 var(--acc)}
+.pitem.on{background:var(--panel2);color:#fff;box-shadow:inset 3px 0 0 var(--acc)}
 .pitem .cv{width:30px;height:30px;border-radius:8px;background:#1b2040 center/cover;flex:none;display:grid;place-items:center;font-weight:700;color:#8b93d1;font-size:13px}
 .pitem .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pitem .ct{font-size:11px;color:var(--dim)}
@@ -41,9 +41,9 @@ aside{width:250px;flex:none;background:var(--side);border-left:1px solid var(--l
 .meter .bar{height:6px;border-radius:6px;background:#232846;overflow:hidden;margin:7px 0 5px}
 .meter .bar i{display:block;height:100%;background:var(--grad);border-radius:6px;transition:width .4s}
 .meter .t{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}
-.navbtn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;border:0;background:none;color:var(--mut);text-align:right}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;border:0;background:none;color:var(--mut);text-align:left}
 .navbtn:hover,.navbtn.on{background:var(--panel2);color:#fff}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:auto;box-shadow:0 0 0 3px #f8717122}.dot.ok{background:var(--ok);box-shadow:0 0 0 3px #34d39922}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);margin-left:auto;box-shadow:0 0 0 3px #f8717122}.dot.ok{background:var(--ok);box-shadow:0 0 0 3px #34d39922}
 
 /* ---------- main ---------- */
 main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
@@ -73,7 +73,7 @@ label.l{display:block;color:var(--mut);font-size:12px;margin:14px 0 6px}
 .pcard .cover .ph{font-size:44px;font-weight:800;color:#2b3266}
 .pcard .meta{padding:12px 14px}.pcard .meta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard .meta span{color:var(--dim);font-size:12px}
-.pcard .pdel{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:10px;border:0;background:#000b;color:#fff;display:none;place-items:center}
+.pcard .pdel{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:0;background:#000b;color:#fff;display:none;place-items:center}
 .pcard:hover .pdel{display:grid}.pcard .pdel:hover{background:#ef4444}
 .pcard.add{border-style:dashed;display:grid;place-items:center;min-height:220px;color:var(--mut)}
 .pcard.add:hover{color:#fff;border-color:var(--acc)}
@@ -86,17 +86,17 @@ label.l{display:block;color:var(--mut);font-size:12px;margin:14px 0 6px}
 .ptitle{font-size:18px;font-weight:700;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;max-width:420px;min-width:60px}
 .ptitle:hover{border-color:var(--line2)}.ptitle:focus{border-color:var(--acc);outline:0;background:#0d1022}
 .pstats{color:var(--dim);font-size:12.5px}
-.tabs{display:flex;gap:4px;background:#0d1022;border:1px solid var(--line);border-radius:10px;padding:3px;margin-right:auto}
+.tabs{display:flex;gap:4px;background:#0d1022;border:1px solid var(--line);border-radius:10px;padding:3px;margin-left:auto}
 .tabs button{border:0;background:none;color:var(--mut);padding:6px 12px;border-radius:8px;font-size:13px}
 .tabs button.on{background:var(--panel2);color:#fff}
 .pbody{flex:1;min-height:0;display:flex}
 .feedcol{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 .feed{flex:1;overflow:auto;padding:22px 26px 30px}
-.panel{width:340px;flex:none;border-right:1px solid var(--line);background:var(--bg2);overflow:auto;padding:16px}
+.panel{width:340px;flex:none;border-left:1px solid var(--line);background:var(--bg2);overflow:auto;padding:16px}
 @media(max-width:1100px){.panel{width:300px}}
 .pblock{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .pblock h4{margin:0 0 10px;font-size:13px;display:flex;align-items:center;gap:8px}
-.pblock h4 .c{margin-right:auto;color:var(--dim);font-weight:400;font-size:12px}
+.pblock h4 .c{margin-left:auto;color:var(--dim);font-weight:400;font-size:12px}
 .seg{display:flex;background:#0d1022;border:1px solid var(--line2);border-radius:10px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;border-radius:8px;padding:6px 4px;color:var(--mut);font-size:12.5px;line-height:1.3}
 .seg button.on{background:var(--panel3);color:#fff;box-shadow:0 0 0 1px var(--line2)}
@@ -104,17 +104,17 @@ label.l{display:block;color:var(--mut);font-size:12px;margin:14px 0 6px}
 .tg{display:flex;align-items:center;gap:10px;padding:9px 2px;cursor:pointer;user-select:none}
 .tg .tx{flex:1}.tg small{display:block;color:var(--dim);font-size:11px}
 .sw{width:36px;height:20px;border-radius:20px;background:#2a3054;position:relative;flex:none;transition:.2s}
-.sw:after{content:"";position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
-.tg.on .sw{background:var(--acc)}.tg.on .sw:after{right:19px}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on .sw{background:var(--acc)}.tg.on .sw:after{left:19px}
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rt{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff1;cursor:pointer;border:2px solid transparent;transition:.15s}
 .rt img{width:100%;height:100%;object-fit:contain;transition:.15s}
 .rt.on{border-color:var(--acc);box-shadow:0 0 0 3px #8b5cf62a}
 .rt:not(.on) img{opacity:.32;filter:grayscale(.7)}
-.rt .ck{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:#0009;border:1.5px solid #fff8;display:grid;place-items:center}
+.rt .ck{position:absolute;top:5px;left:5px;width:20px;height:20px;border-radius:50%;background:#0009;border:1.5px solid #fff8;display:grid;place-items:center}
 .rt.on .ck{background:var(--acc);border-color:var(--acc)}
 .rt .ck svg{width:12px;height:12px;stroke:#fff;stroke-width:3;fill:none;opacity:0}.rt.on .ck svg{opacity:1}
-.rt .rm{position:absolute;bottom:4px;left:4px;width:22px;height:22px;border-radius:7px;background:#000a;border:0;color:#fff;display:none;place-items:center}
+.rt .rm{position:absolute;bottom:4px;right:4px;width:22px;height:22px;border-radius:7px;background:#000a;border:0;color:#fff;display:none;place-items:center}
 .rt:hover .rm{display:grid}
 .radd{aspect-ratio:1;border-radius:10px;border:1.5px dashed var(--line2);display:grid;place-items:center;color:var(--mut);cursor:pointer;text-align:center;font-size:11.5px}
 .radd:hover{border-color:var(--acc);color:#fff}
@@ -122,7 +122,7 @@ label.l{display:block;color:var(--mut);font-size:12px;margin:14px 0 6px}
 .warnbox{background:#2a2310;border:1px solid #5a4a14;color:#fde68a;border-radius:10px;padding:8px 10px;font-size:12px;margin-top:8px}
 details summary{cursor:pointer;color:var(--mut);font-size:12.5px;list-style:none;display:flex;align-items:center;gap:6px}
 details summary::-webkit-details-marker{display:none}
-details[open] summary .chev{transform:rotate(90deg)}
+summary .chev{transform:rotate(180deg)}details[open] summary .chev{transform:rotate(270deg)}
 .chev{transition:.2s;width:14px;height:14px}
 
 /* composer */
@@ -132,12 +132,12 @@ details[open] summary .chev{transform:rotate(90deg)}
 .cbox textarea{background:none;border:0;box-shadow:none!important;resize:none;min-height:46px;max-height:200px;padding:8px 6px;font-size:15px}
 .crow{display:flex;align-items:center;gap:8px;padding-top:6px}
 .mref{display:flex;align-items:center;gap:-6px}
-.mref img{width:30px;height:30px;border-radius:8px;object-fit:cover;border:2px solid var(--panel);margin-left:-8px;background:#fff1}
-.mref span{font-size:12px;color:var(--mut);margin-right:10px}
+.mref img{width:30px;height:30px;border-radius:8px;object-fit:cover;border:2px solid var(--panel);margin-right:-8px;background:#fff1}
+.mref span{font-size:12px;color:var(--mut);margin-left:14px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-size:11.5px;color:var(--mut);background:#0d1022;border:1px solid var(--line);border-radius:20px;padding:3px 9px}
-.gen{margin-right:auto;padding:10px 20px;border-radius:12px;font-size:15px}
-.kbd{font-size:10.5px;color:#ffffffaa;background:#ffffff22;border-radius:5px;padding:0 5px;margin-right:4px}
+.gen{margin-left:auto;padding:10px 20px;border-radius:12px;font-size:15px}
+.kbd{font-size:10.5px;color:#ffffffaa;background:#ffffff22;border-radius:5px;padding:0 5px;margin-left:4px}
 
 /* feed */
 .filters{display:flex;align-items:center;gap:8px;margin-bottom:16px}
@@ -156,9 +156,9 @@ details[open] summary .chev{transform:rotate(90deg)}
 .tile:hover .ov{opacity:1}
 .tile .ov button{width:32px;height:32px;border-radius:9px;border:0;background:#ffffff1f;backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center}
 .tile .ov button:hover{background:#ffffff38}
-.tile .ov .tdel{margin-right:auto}.tile .ov .tdel:hover{background:#ef4444cc}
-.tile .star{position:absolute;top:8px;right:8px;color:var(--star);filter:drop-shadow(0 1px 2px #000)}
-.tile .badge{position:absolute;top:8px;left:8px;font-size:10.5px;background:#000a;color:#fff;border-radius:6px;padding:1px 6px}
+.tile .ov .tdel{margin-left:auto}.tile .ov .tdel:hover{background:#ef4444cc}
+.tile .star{position:absolute;top:8px;left:8px;color:var(--star);filter:drop-shadow(0 1px 2px #000)}
+.tile .badge{position:absolute;top:8px;right:8px;font-size:10.5px;background:#000a;color:#fff;border-radius:6px;padding:1px 6px}
 .ph{aspect-ratio:var(--ar,1);border-radius:14px;border:1px solid var(--line);background:linear-gradient(110deg,#121629 30%,#1d2346 50%,#121629 70%);background-size:300% 100%;animation:sh 1.6s infinite linear;display:grid;place-items:center;color:var(--mut);font-size:12px}
 @keyframes sh{from{background-position:100% 0}to{background-position:-200% 0}}
 .ph.err{animation:none;background:#2a1220;border-color:#5b2337;color:#fecaca;padding:12px;text-align:center}
@@ -179,23 +179,24 @@ details[open] summary .chev{transform:rotate(90deg)}
 .lb .pic{position:relative;background:repeating-conic-gradient(#171b33 0 25%,#12152a 0 50%) 0/22px 22px;display:flex;align-items:center;justify-content:center;min-height:0}
 .lb .pic img{max-width:100%;max-height:100%;object-fit:contain}
 .lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:#000a;color:#fff;display:grid;place-items:center}
-.lb .nav.p{right:14px}.lb .nav.n{left:14px}
-.lb .info{padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;border-right:1px solid var(--line)}
+.lb .nav.p{left:14px}.lb .nav.n{right:14px}
+.lb .info{padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;border-left:1px solid var(--line)}
 .pbox{background:#0d1022;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;max-height:200px;overflow:auto}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12.5px;color:var(--mut)}.kv b{color:var(--txt);font-weight:600}
 .lacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
 .lacts .btn{justify-content:center}
-.x{position:absolute;top:16px;left:18px;z-index:2}
+.x{position:absolute;top:16px;right:18px;z-index:2}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1d2244;border:1px solid var(--line2);padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:40;pointer-events:none;box-shadow:var(--sh)}
 .toast.on{opacity:1;transform:translateX(-50%)}
-.steps{margin:8px 0 0;padding-right:20px;color:var(--mut)}.steps li{margin:7px 0}.steps b{color:var(--txt)}
+.steps{margin:8px 0 0;padding-left:20px;color:var(--mut)}.steps li{margin:7px 0}.steps b{color:var(--txt)}
 a{color:#a5b4fc}
 .msg{margin-top:10px;font-size:13px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:1000px){.g2{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.credit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);text-align:center}.credit b{color:var(--mut);font-weight:600}
 .menu{position:absolute;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:var(--sh);z-index:30;min-width:190px;display:none}
 .menu.on{display:block}
-.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:right;color:var(--txt)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:left;color:var(--txt)}
 .menu button:hover{background:var(--panel3)}.menu button.d{color:var(--bad)}
 </style>
 </head>
@@ -222,26 +223,27 @@ a{color:#a5b4fc}
 
 <aside>
   <div class="brand" onclick="goHome()"><img src="/asset/logo_512.png" alt=""><div><b>StyleLock</b><small id="ver"></small></div></div>
-  <button class="newp" onclick="openNewProject()"><svg class="i"><use href="#i-plus"/></svg>مشروع جديد</button>
-  <div class="sec">المشاريع</div>
+  <button class="newp" onclick="openNewProject()"><svg class="i"><use href="#i-plus"/></svg>New project</button>
+  <div class="sec">Projects</div>
   <div class="plist" id="plist"></div>
   <div class="sfoot">
-    <div class="meter" title="تقدير محلي حسب أسعار Cloudflare. يتجدد 00:00 UTC">
-      <div class="t"><span>رصيد اليوم المجاني</span><span id="mPct"></span></div>
+    <div class="meter" title="Local estimate based on Cloudflare pricing. Resets 00:00 UTC">
+      <div class="t"><span>Free credits today</span><span id="mPct"></span></div>
       <div class="bar"><i id="mBar" style="width:0"></i></div>
       <div class="t"><span id="mLeft"></span></div>
     </div>
-    <button class="navbtn" id="navHome" onclick="goHome()"><svg class="i"><use href="#i-home"/></svg>كل المشاريع</button>
-    <button class="navbtn" id="navSet" onclick="goSettings()"><svg class="i"><use href="#i-gear"/></svg>الإعدادات<span class="dot" id="dot"></span></button>
+    <button class="navbtn" id="navHome" onclick="goHome()"><svg class="i"><use href="#i-home"/></svg>All projects</button>
+    <button class="navbtn" id="navSet" onclick="goSettings()"><svg class="i"><use href="#i-gear"/></svg>Settings<span class="dot" id="dot"></span></button>
+    <div class="credit">Developed by <b>Ali Alghamdi</b></div>
   </div>
 </aside>
 
 <main>
 <!-- HOME -->
 <section class="view scroll on" id="v-home"><div class="page">
-  <div class="hero hidden" id="hero"><img src="/asset/logo_512.png" alt=""><div><h2>أهلاً بك في StyleLock</h2><p>اربط حسابك المجاني في Cloudflare عشان تبدأ تولّد. تاخذ دقيقتين.</p></div><button class="btn pri" style="margin-right:auto" onclick="goSettings()">ربط الحساب</button></div>
-  <div style="display:flex;align-items:end;gap:12px"><div><h1>مشاريعك</h1><p class="sub">كل مشروع له صوره المرجعية وأسلوبه وصوره الخاصة.</p></div>
-    <button class="btn pri" style="margin-right:auto;margin-bottom:22px" onclick="openNewProject()"><svg class="i"><use href="#i-plus"/></svg>مشروع جديد</button></div>
+  <div class="hero hidden" id="hero"><img src="/asset/logo_512.png" alt=""><div><h2>Welcome to StyleLock</h2><p>Connect your free Cloudflare account to start generating. It takes two minutes.</p></div><button class="btn pri" style="margin-left:auto" onclick="goSettings()">Connect account</button></div>
+  <div style="display:flex;align-items:end;gap:12px"><div><h1>Your projects</h1><p class="sub">Each project has its own references, style and images.</p></div>
+    <button class="btn pri" style="margin-left:auto;margin-bottom:22px" onclick="openNewProject()"><svg class="i"><use href="#i-plus"/></svg>New project</button></div>
   <div class="pgrid" id="pgrid"></div>
 </div></section>
 
@@ -250,60 +252,60 @@ a{color:#a5b4fc}
   <div class="ptop">
     <input class="ptitle" id="ptitle" spellcheck="false">
     <span class="pstats" id="pstats"></span>
-    <div class="tabs" id="ptabs"><button data-t="feed" class="on">الصور</button><button data-t="refs">المراجع</button></div>
-    <button class="ib" title="فتح مجلد المشروع" onclick="post('open',{})"><svg class="i"><use href="#i-folder"/></svg></button>
-    <button class="ib" title="حذف المشروع" onclick="delProject(pid)"><svg class="i"><use href="#i-trash"/></svg></button>
-    <button class="ib" title="المزيد" id="pmenuBtn"><svg class="i"><use href="#i-dots"/></svg></button>
+    <div class="tabs" id="ptabs"><button data-t="feed" class="on">Images</button><button data-t="refs">References</button></div>
+    <button class="ib" title="Open project folder" onclick="post('open',{})"><svg class="i"><use href="#i-folder"/></svg></button>
+    <button class="ib" title="Delete project" onclick="delProject(pid)"><svg class="i"><use href="#i-trash"/></svg></button>
+    <button class="ib" title="More" id="pmenuBtn"><svg class="i"><use href="#i-dots"/></svg></button>
   </div>
   <div class="pbody">
     <div class="feedcol" id="feedcol">
       <div class="feed" id="feedWrap">
         <div class="filters" id="filters">
-          <div class="seg" id="fseg" style="width:auto"><button data-f="all" class="on">الكل</button><button data-f="fav">المفضلة</button></div>
-          <input type="text" id="fq" placeholder="بحث في الوصف…">
-          <span class="pstats" id="fcount" style="margin-right:auto"></span>
+          <div class="seg" id="fseg" style="width:auto"><button data-f="all" class="on">All</button><button data-f="fav">Favorites</button></div>
+          <input type="text" id="fq" placeholder="Search prompts…">
+          <span class="pstats" id="fcount" style="margin-left:auto"></span>
         </div>
         <div id="feed"></div>
         <div class="refpage hidden" id="refpage">
-          <div class="filters"><b>كل الصور المرجعية للمشروع</b><span class="pstats">اضغط على صورة لتفعيلها أو إيقافها (لين 4 مفعّلة)</span>
-            <button class="btn sm" style="margin-right:auto" onclick="pickFiles()"><svg class="i"><use href="#i-upload"/></svg>رفع صور</button></div>
+          <div class="filters"><b>All project references</b><span class="pstats">Click an image to turn it on or off (up to 4 active)</span>
+            <button class="btn sm" style="margin-left:auto" onclick="pickFiles()"><svg class="i"><use href="#i-upload"/></svg>Upload images</button></div>
           <div class="rbig" id="rbig"></div>
         </div>
       </div>
       <div class="composer" id="composer">
         <div class="cbox">
-          <textarea id="prompt" rows="1" placeholder="صف الصورة اللي تبيها… (الإنجليزي أدق)"></textarea>
+          <textarea id="prompt" rows="1" placeholder="Describe the image you want…"></textarea>
           <div class="crow">
             <div class="mref" id="mref"></div>
             <div class="chips" id="cchips"></div>
-            <button class="btn pri gen" id="genBtn"><svg class="i"><use href="#i-spark"/></svg>إنشاء<span class="kbd">Ctrl+Enter</span></button>
+            <button class="btn pri gen" id="genBtn"><svg class="i"><use href="#i-spark"/></svg>Generate<span class="kbd">Ctrl+Enter</span></button>
           </div>
         </div>
       </div>
-      <div class="drop" id="drop">أفلت الصور هنا لإضافتها كمراجع للمشروع</div>
+      <div class="drop" id="drop">Drop images to add them as project references</div>
     </div>
     <div class="panel" id="panel">
       <div class="pblock">
-        <h4><svg class="i"><use href="#i-img"/></svg>الصور المرجعية<span class="c" id="rcount"></span></h4>
+        <h4><svg class="i"><use href="#i-img"/></svg>References<span class="c" id="rcount"></span></h4>
         <div class="rgrid" id="rgrid"></div>
         <div id="rwarn"></div>
-        <div class="hint">المفعّلة يقلّد البرنامج أسلوبها. اسحب صور من جهازك على الصفحة لإضافتها.</div>
+        <div class="hint">Active references set the style. Drag images onto the page to add more.</div>
       </div>
       <div class="pblock">
-        <h4><svg class="i"><use href="#i-gear"/></svg>إعدادات الإنشاء</h4>
-        <label class="l" style="margin-top:0">الجودة</label><div class="seg" id="sModel"></div>
-        <label class="l">المقاس</label><div class="seg" id="sAspect"></div>
-        <label class="l">عدد الصور</label><div class="seg" id="sCount"></div>
-        <div class="tg" id="tLock"><div class="tx">تثبيت الأسلوب<small>يقلّد أسلوب المراجع بالضبط</small></div><div class="sw"></div></div>
-        <div class="tg" id="tTrans"><div class="tx">خلفية شفافة<small>يشيل الخلفية البيضاء بعد الإنشاء</small></div><div class="sw"></div></div>
-        <details style="margin-top:6px"><summary><svg class="i chev"><use href="#i-chev"/></svg>متقدم</summary>
-          <label class="l">Seed (نفس الرقم = نفس النتيجة)</label><input type="number" id="seed" placeholder="عشوائي">
+        <h4><svg class="i"><use href="#i-gear"/></svg>Generation settings</h4>
+        <label class="l" style="margin-top:0">Quality</label><div class="seg" id="sModel"></div>
+        <label class="l">Size</label><div class="seg" id="sAspect"></div>
+        <label class="l">Images</label><div class="seg" id="sCount"></div>
+        <div class="tg" id="tLock"><div class="tx">Lock style<small>Copies the exact style of the references</small></div><div class="sw"></div></div>
+        <div class="tg" id="tTrans"><div class="tx">Transparent background<small>Removes the white background after generating</small></div><div class="sw"></div></div>
+        <details style="margin-top:6px"><summary><svg class="i chev"><use href="#i-chev"/></svg>Advanced</summary>
+          <label class="l">Seed (same number = same result)</label><input type="number" id="seed" placeholder="Random">
         </details>
       </div>
       <div class="pblock">
-        <h4><svg class="i"><use href="#i-edit"/></svg>ملاحظة أسلوب المشروع</h4>
-        <textarea id="note" rows="3" placeholder="تنضاف لكل وصف في هذا المشروع. مثال: white background, thick dark outline, no text"></textarea>
-        <div class="hint">اختياري. تثبت أشياء ما تبي تكتبها كل مرة.</div>
+        <h4><svg class="i"><use href="#i-edit"/></svg>Project style note</h4>
+        <textarea id="note" rows="3" placeholder="Added to every prompt in this project. e.g. white background, thick dark outline, no text"></textarea>
+        <div class="hint">Optional. Keeps things you don't want to type every time.</div>
       </div>
     </div>
   </div>
@@ -311,29 +313,45 @@ a{color:#a5b4fc}
 
 <!-- SETTINGS -->
 <section class="view scroll" id="v-settings"><div class="page">
-  <h1>الإعدادات</h1><p class="sub">StyleLock يولّد الصور عن طريق حسابك المجاني في Cloudflare. كل مستخدم يربط حسابه.</p>
+  <h1>Settings</h1><p class="sub">StyleLock generates images with your own free Cloudflare account. Every user connects their own.</p>
   <div class="g2">
     <div class="card">
-      <b>ربط Cloudflare</b>
-      <label class="l">Account ID</label><input type="text" id="acc" placeholder="32 حرف ورقم" spellcheck="false">
-      <label class="l">API Token</label><input type="password" id="tok" placeholder="الصق التوكن هنا">
+      <b>Connect Cloudflare</b>
+      <label class="l">Account ID</label><input type="text" id="acc" placeholder="32 characters" spellcheck="false">
+      <label class="l">API Token</label><input type="password" id="tok" placeholder="Paste your token here">
       <div class="hint" id="tokHint"></div>
-      <div style="margin-top:14px"><button class="btn pri" id="saveKeys">حفظ واختبار</button></div>
+      <div style="margin-top:14px"><button class="btn pri" id="saveKeys">Save & test</button></div>
       <div class="msg" id="keyMsg"></div>
-      <label class="l" style="margin-top:24px">الإعداد الافتراضي للمشاريع الجديدة</label>
+      <label class="l" style="margin-top:24px">Defaults for new projects</label>
       <div class="g2" style="gap:10px"><select id="defModel"></select><select id="defAspect"></select></div>
-      <label class="l">مجلد البيانات</label>
+      <label class="l">Data folder</label>
       <div style="display:flex;gap:8px"><input type="text" id="home" readonly><button class="btn" onclick="fetch('/api/settings',{method:'POST',body:'{}'})">—</button></div>
     </div>
     <div class="card">
-      <b>كيف تحصل على المفاتيح (مجاناً)</b>
+      <b>How to get your keys (free)</b>
       <ol class="steps">
-        <li>سو حساب مجاني في <a href="https://dash.cloudflare.com/sign-up" target="_blank">dash.cloudflare.com</a>.</li>
-        <li><b>Account ID:</b> من Account home ← اضغط ⋯ جنب اسم حسابك ← Copy account ID.</li>
-        <li><b>Token:</b> صورة حسابك ← My Profile ← API Tokens ← Create Token ← قالب <b>Workers AI</b> ← Continue ← Create Token.</li>
-        <li>الصق الاثنين هنا واضغط <b>حفظ واختبار</b>.</li>
+        <li>Create a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank">dash.cloudflare.com</a>.</li>
+        <li><b>Account ID:</b> Account home → click ⋯ next to your account name → Copy account ID.</li>
+        <li><b>Token:</b> Profile icon → My Profile → API Tokens → Create Token → template <b>Workers AI</b> → Continue → Create Token.</li>
+        <li>Paste both here and click <b>Save & test</b>.</li>
       </ol>
-      <div class="hint" style="margin-top:16px;line-height:1.8">المجاني: 10,000 Neuron يومياً ≈ 7 صور جودة عالية، أو ≈ 95 صورة سريعة. يتجدد 00:00 UTC (3 الفجر بتوقيت السعودية).<br>المفاتيح تنحفظ على جهازك فقط ولا ترسل لأي مكان غير Cloudflare.</div>
+      <div class="hint" style="margin-top:16px;line-height:1.8">Free plan: 10,000 neurons/day ≈ 7 high-quality or ≈ 95 fast images. Resets at 00:00 UTC.<br>Your keys stay on this computer and are only sent to Cloudflare.</div>
+    </div>
+  </div>
+  <div class="g2" style="margin-top:18px">
+    <div class="card">
+      <b style="display:flex;align-items:center;gap:8px">Use StyleLock from Claude <span class="chip" id="clState">…</span></b>
+      <p class="sub" style="margin:6px 0 12px">Ask Claude in a chat (e.g. "make a fire dragon icon in my Game Icons project") and it generates with your project's references.</p>
+      <label class="l" style="margin-top:0">Claude Desktop</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="clOn">Connect to Claude Desktop</button><button class="btn" id="clOff">Disconnect</button></div>
+      <div class="hint" id="clHint"></div>
+      <label class="l">Claude Code (terminal)</label>
+      <div style="display:flex;gap:8px"><input type="text" id="clCode" readonly><button class="btn" id="clCopy">Copy</button></div>
+      <div class="hint">Run this once in a terminal.</div>
+    </div>
+    <div class="card">
+      <b>About</b>
+      <p class="sub" style="margin:6px 0 0">StyleLock <span id="aboutVer"></span><br>Generate new images in the exact style of your own images.<br><br>Developed by <b style="color:var(--txt)">Ali Alghamdi</b></p>
     </div>
   </div>
 </div></section>
@@ -341,35 +359,35 @@ a{color:#a5b4fc}
 
 <!-- new project -->
 <div class="modal" id="mNew"><div class="dlg">
-  <h3>مشروع جديد</h3><p class="sub">اسم المشروع، وتقدر تضيف ملاحظة أسلوب تنضاف لكل صورة.</p>
-  <label class="l">الاسم</label><input type="text" id="npName" placeholder="مثال: أيقونات اللعبة">
-  <label class="l">ملاحظة الأسلوب (اختياري)</label><textarea id="npNote" rows="3" placeholder="white background, thick outline…"></textarea>
-  <div class="acts"><button class="btn pri" id="npGo">إنشاء المشروع</button><button class="btn ghost" onclick="closeM('mNew')">إلغاء</button></div>
+  <h3>New project</h3><p class="sub">Name it, and optionally add a style note that is added to every prompt.</p>
+  <label class="l">Name</label><input type="text" id="npName" placeholder="e.g. Game icons">
+  <label class="l">Style note (optional)</label><textarea id="npNote" rows="3" placeholder="white background, thick outline…"></textarea>
+  <div class="acts"><button class="btn pri" id="npGo">Create project</button><button class="btn ghost" onclick="closeM('mNew')">Cancel</button></div>
 </div></div>
 <!-- confirm -->
 <div class="modal" id="mConfirm"><div class="dlg"><h3 id="cfT"></h3><p class="sub" id="cfS"></p>
-  <div class="acts"><button class="btn pri" id="cfOk">تأكيد</button><button class="btn ghost" onclick="closeM('mConfirm')">إلغاء</button></div></div></div>
+  <div class="acts"><button class="btn pri" id="cfOk">Confirm</button><button class="btn ghost" onclick="closeM('mConfirm')">Cancel</button></div></div></div>
 <!-- lightbox -->
 <div class="modal" id="mLb"><div class="lb">
-  <div class="pic"><img id="lbImg" alt=""><button class="nav p" onclick="lbStep(-1)"><svg class="i" style="transform:rotate(180deg)"><use href="#i-chev"/></svg></button><button class="nav n" onclick="lbStep(1)"><svg class="i"><use href="#i-chev"/></svg></button><button class="ib x" style="background:#000a;color:#fff" onclick="closeM('mLb')"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="pic"><img id="lbImg" alt=""><button class="nav p" onclick="lbStep(-1)"><svg class="i"><use href="#i-chev"/></svg></button><button class="nav n" onclick="lbStep(1)"><svg class="i" style="transform:rotate(180deg)"><use href="#i-chev"/></svg></button><button class="ib x" style="background:#000a;color:#fff" onclick="closeM('mLb')"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="info">
-    <div style="display:flex;align-items:center;gap:8px"><b style="flex:1">تفاصيل الصورة</b><button class="ib" id="lbFav" title="مفضلة"><svg class="i"><use href="#i-star"/></svg></button></div>
+    <div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Image details</b><button class="ib" id="lbFav" title="Favorite"><svg class="i"><use href="#i-star"/></svg></button></div>
     <div class="pbox" id="lbPrompt"></div>
     <div class="kv" id="lbKv"></div>
     <div id="lbRefs" class="bh"><div class="mini"></div></div>
     <div class="lacts">
-      <button class="btn" id="lbReuse"><svg class="i"><use href="#i-redo"/></svg>نفس الإعداد</button>
-      <button class="btn" id="lbCopy"><svg class="i"><use href="#i-copy"/></svg>نسخ الوصف</button>
-      <button class="btn" id="lbRef"><svg class="i"><use href="#i-img"/></svg>أضف كمرجع</button>
-      <button class="btn" id="lbClean"><svg class="i"><use href="#i-wand"/></svg>شيل الخلفية</button>
-      <button class="btn" id="lbShow"><svg class="i"><use href="#i-folder"/></svg>عرض في المجلد</button>
-      <button class="btn danger" id="lbDel"><svg class="i"><use href="#i-trash"/></svg>حذف</button>
+      <button class="btn" id="lbReuse"><svg class="i"><use href="#i-redo"/></svg>Same settings</button>
+      <button class="btn" id="lbCopy"><svg class="i"><use href="#i-copy"/></svg>Copy prompt</button>
+      <button class="btn" id="lbRef"><svg class="i"><use href="#i-img"/></svg>Add as reference</button>
+      <button class="btn" id="lbClean"><svg class="i"><use href="#i-wand"/></svg>Remove background</button>
+      <button class="btn" id="lbShow"><svg class="i"><use href="#i-folder"/></svg>Show in folder</button>
+      <button class="btn danger" id="lbDel"><svg class="i"><use href="#i-trash"/></svg>Delete</button>
     </div>
   </div></div></div>
 <div class="menu" id="pmenu">
-  <button onclick="hideMenu();$('ptitle').focus();$('ptitle').select()"><svg class="i"><use href="#i-edit"/></svg>إعادة التسمية</button>
-  <button onclick="hideMenu();post('open',{folder:'images'})"><svg class="i"><use href="#i-folder"/></svg>مجلد الصور</button>
-  <button class="d" onclick="hideMenu();delProject(pid)"><svg class="i"><use href="#i-trash"/></svg>حذف المشروع</button>
+  <button onclick="hideMenu();$('ptitle').focus();$('ptitle').select()"><svg class="i"><use href="#i-edit"/></svg>Rename</button>
+  <button onclick="hideMenu();post('open',{folder:'images'})"><svg class="i"><use href="#i-folder"/></svg>Images folder</button>
+  <button class="d" onclick="hideMenu();delProject(pid)"><svg class="i"><use href="#i-trash"/></svg>Delete project</button>
 </div>
 <input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
 <div class="toast" id="toast"></div>
@@ -385,7 +403,7 @@ const post=(act,b)=>api(`/api/project/${pid}/${act}`,b);
 const fimg=(kind,n,thumb)=>`/f/${pid}/${kind}/${thumb?"thumb/":""}${encodeURIComponent(n)}`;
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2400)}
 function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function ago(iso){if(!iso)return"";const d=(Date.now()-new Date(iso))/1000;if(d<60)return"الآن";if(d<3600)return`قبل ${Math.floor(d/60)} د`;if(d<86400)return`قبل ${Math.floor(d/3600)} س`;return`قبل ${Math.floor(d/86400)} يوم`}
+function ago(iso){if(!iso)return"";const d=(Date.now()-new Date(iso))/1000;if(d<60)return"just now";if(d<3600)return`${Math.floor(d/60)}m ago`;if(d<86400)return`${Math.floor(d/3600)}h ago`;return`${Math.floor(d/86400)}d ago`}
 function closeM(id){$(id).classList.remove("on")}
 function confirmBox(t,s){return new Promise(r=>{$("cfT").textContent=t;$("cfS").textContent=s;$("mConfirm").classList.add("on");$("cfOk").onclick=()=>{closeM("mConfirm");r(true)}})}
 function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id=="v-"+v));$("navHome").classList.toggle("on",v=="home");$("navSet").classList.toggle("on",v=="settings")}
@@ -397,15 +415,15 @@ async function loadState(){
   drawMeter(S.usage);drawProjects();
 }
 function drawMeter(u){if(!u)return;const pct=Math.min(100,Math.round(u.used_neurons/u.free*100));$("mBar").style.width=(100-pct)+"%";$("mPct").textContent=(100-pct)+"%";
-  $("mLeft").textContent=`≈ ${u.left_images["klein-9b"]} جودة · ${u.left_images["klein-4b"]} سريعة`}
+  $("mLeft").textContent=`≈ ${u.left_images["klein-9b"]} quality · ${u.left_images["klein-4b"]} fast`}
 function cover(p){return p.cover?`url('/f/${p.id}/${p.cover_kind}/thumb/${encodeURIComponent(p.cover)}')`:""}
 function drawProjects(){
-  $("plist").innerHTML=S.projects.map(p=>`<div class="pitem ${p.id==pid?"on":""}" onclick="openProject('${p.id}')"><div class="cv" style="background-image:${cover(p)}">${p.cover?"":esc(p.name[0]||"")}</div><div class="nm">${esc(p.name)}</div><span class="ct">${p.images}</span></div>`).join("")||`<div class="hint" style="padding:6px 12px">ما فيه مشاريع بعد</div>`;
-  $("pgrid").innerHTML=S.projects.map(p=>`<div class="pcard" onclick="openProject('${p.id}')"><div class="cover" style="background-image:${cover(p)}">${p.cover?"":`<span class="ph">${esc(p.name[0]||"")}</span>`}<button class="pdel" title="حذف المشروع" onclick="event.stopPropagation();delProject('${p.id}')">${ic("trash")}</button></div><div class="meta"><b>${esc(p.name)}</b><span>${p.images} صورة · ${p.refs} مرجع · ${ago(p.updated)}</span></div></div>`).join("")
-    +`<div class="pcard add" onclick="openNewProject()"><div style="text-align:center">${ic("plus")}<div>مشروع جديد</div></div></div>`;
+  $("plist").innerHTML=S.projects.map(p=>`<div class="pitem ${p.id==pid?"on":""}" onclick="openProject('${p.id}')"><div class="cv" style="background-image:${cover(p)}">${p.cover?"":esc(p.name[0]||"")}</div><div class="nm">${esc(p.name)}</div><span class="ct">${p.images}</span></div>`).join("")||`<div class="hint" style="padding:6px 12px">No projects yet</div>`;
+  $("pgrid").innerHTML=S.projects.map(p=>`<div class="pcard" onclick="openProject('${p.id}')"><div class="cover" style="background-image:${cover(p)}">${p.cover?"":`<span class="ph">${esc(p.name[0]||"")}</span>`}<button class="pdel" title="Delete project" onclick="event.stopPropagation();delProject('${p.id}')">${ic("trash")}</button></div><div class="meta"><b>${esc(p.name)}</b><span>${p.images} images · ${p.refs} references · ${ago(p.updated)}</span></div></div>`).join("")
+    +`<div class="pcard add" onclick="openNewProject()"><div style="text-align:center">${ic("plus")}<div>New project</div></div></div>`;
 }
 function goHome(){pid=null;P=null;show("home");loadState()}
-function goSettings(){show("settings");fillSettings()}
+function goSettings(){show("settings");fillSettings();drawClaude()}
 
 /* ---------- new / delete project ---------- */
 function openNewProject(){$("npName").value="";$("npNote").value="";$("mNew").classList.add("on");setTimeout(()=>$("npName").focus(),50)}
@@ -413,9 +431,9 @@ $("npGo").onclick=async()=>{const name=$("npName").value.trim();if(!name){$("npN
   const r=await api("/api/projects/create",{name,note:$("npNote").value});closeM("mNew");await loadState();openProject(r.id)};
 $("npName").onkeydown=e=>{if(e.key=="Enter")$("npGo").click()};
 async function delProject(id){id=id||pid;const pr=S.projects.find(x=>x.id==id)||{name:""};
-  if(!await confirmBox("حذف المشروع؟",`"${pr.name}" بينحذف مع صوره ومراجعه (ينتقل لمجلد .trash داخل StyleLock).`))return;
-  const r=await api(`/api/project/${id}/delete`);if(!r.ok){toast(r.error||"ما قدرت أحذفه");return}
-  toast("تم حذف المشروع");if(id==pid)goHome();else loadState()}
+  if(!await confirmBox("Delete project?",`"${pr.name}" will be deleted with its images and references (moved to the .trash folder in StyleLock).`))return;
+  const r=await api(`/api/project/${id}/delete`);if(!r.ok){toast(r.error||"Couldn't delete it");return}
+  toast("Project deleted");if(id==pid)goHome();else loadState()}
 $("pmenuBtn").onclick=e=>{const m=$("pmenu"),r=e.currentTarget.getBoundingClientRect();m.style.top=(r.bottom+6)+"px";m.style.left=(r.left)+"px";m.classList.toggle("on");e.stopPropagation()};
 function hideMenu(){$("pmenu").classList.remove("on")}document.addEventListener("click",hideMenu);
 
@@ -424,7 +442,7 @@ async function openProject(id){pid=id;show("project");setTab("feed");await loadP
 async function loadProject(first){
   P=await get(`/api/project/${pid}`);if(P.error){goHome();return}
   if(first){$("ptitle").value=P.name;$("note").value=P.note||"";$("prompt").value=P.draft||"";autoGrow();$("seed").value=""}
-  $("pstats").textContent=`${P.images.length} صورة · ${P.refs.length} مرجع`;
+  $("pstats").textContent=`${P.images.length} images · ${P.refs.length} references`;
   drawPanel();drawFeed();drawRefPage();drawComposer();
 }
 $("ptitle").onchange=async()=>{const n=$("ptitle").value.trim();if(!n){$("ptitle").value=P.name;return}await post("update",{name:n});P.name=n;loadState()};
@@ -438,21 +456,21 @@ function prefs(){return P.prefs||{}}
 async function setPref(k,v){P.prefs={...prefs(),[k]:v};drawPanel();drawComposer();await post("update",{prefs:{[k]:v}})}
 function seg(el,items,val,on){el.innerHTML="";items.forEach(([v,t,s])=>{const b=document.createElement("button");b.innerHTML=t+(s?`<small>${s}</small>`:"");b.classList.toggle("on",String(v)==String(val));b.onclick=()=>on(v);el.appendChild(b)})}
 function drawPanel(){const pr=prefs();
-  seg($("sModel"),Object.entries(S.models).map(([k,m])=>[k,m.label,`≈${m.free_per_day}/يوم`]),pr.model,v=>setPref("model",v));
+  seg($("sModel"),Object.entries(S.models).map(([k,m])=>[k,m.label,`≈${m.free_per_day}/day`]),pr.model,v=>setPref("model",v));
   seg($("sAspect"),S.aspects.map(a=>[a,a]),pr.aspect,v=>setPref("aspect",v));
   seg($("sCount"),[[1,"1"],[2,"2"],[3,"3"],[4,"4"]],pr.count||1,v=>setPref("count",+v));
   $("tLock").classList.toggle("on",pr.lock!==false);$("tTrans").classList.toggle("on",!!pr.transparent);
-  const on=P.refs.filter(r=>r.on);$("rcount").textContent=`${on.length} مفعّلة من ${P.refs.length}`;
-  $("rgrid").innerHTML=P.refs.map(r=>refTile(r)).join("")+`<div class="radd" onclick="pickFiles()">${ic("plus")}<span>إضافة</span></div>`;
-  $("rwarn").innerHTML=on.length>4?`<div class="warnbox">مفعّل ${on.length}. Cloudflare يقبل 4 بس، بيُستخدم أول 4. عطّل الباقي.</div>`:"";
+  const on=P.refs.filter(r=>r.on);$("rcount").textContent=`${on.length} of ${P.refs.length} active`;
+  $("rgrid").innerHTML=P.refs.map(r=>refTile(r)).join("")+`<div class="radd" onclick="pickFiles()">${ic("plus")}<span>Add</span></div>`;
+  $("rwarn").innerHTML=on.length>4?`<div class="warnbox">${on.length} active. Cloudflare accepts 4, so only the first 4 are used. Turn some off.</div>`:"";
 }
-function refTile(r){return `<div class="rt ${r.on?"on":""}" title="${esc(r.name)}" onclick="toggleRef('${encodeURIComponent(r.name)}')"><img loading="lazy" src="${fimg("refs",r.name,1)}"><span class="ck"><svg><use href="#i-check"/></svg></span><button class="rm" title="حذف" onclick="event.stopPropagation();delRef('${encodeURIComponent(r.name)}')">${ic("x")}</button></div>`}
-async function toggleRef(n){n=decodeURIComponent(n);const r=P.refs.find(x=>x.name==n);if(!r.on&&P.refs.filter(x=>x.on).length>=4){toast("الحد 4 مراجع مفعّلة. عطّل وحدة أول");return}
+function refTile(r){return `<div class="rt ${r.on?"on":""}" title="${esc(r.name)}" onclick="toggleRef('${encodeURIComponent(r.name)}')"><img loading="lazy" src="${fimg("refs",r.name,1)}"><span class="ck"><svg><use href="#i-check"/></svg></span><button class="rm" title="Delete" onclick="event.stopPropagation();delRef('${encodeURIComponent(r.name)}')">${ic("x")}</button></div>`}
+async function toggleRef(n){n=decodeURIComponent(n);const r=P.refs.find(x=>x.name==n);if(!r.on&&P.refs.filter(x=>x.on).length>=4){toast("Max 4 active references. Turn one off first.");return}
   r.on=!r.on;drawPanel();drawRefPage();drawComposer();await post("update",{ref_toggle:{name:n,on:r.on}})}
-async function delRef(n){n=decodeURIComponent(n);if(!await confirmBox("حذف المرجع؟",n))return;await post("ref_delete",{name:n});loadProject()}
+async function delRef(n){n=decodeURIComponent(n);if(!await confirmBox("Delete reference?",n))return;await post("ref_delete",{name:n});loadProject()}
 $("tLock").onclick=()=>setPref("lock",!(prefs().lock!==false));
 $("tTrans").onclick=()=>setPref("transparent",!prefs().transparent);
-function drawRefPage(){$("rbig").innerHTML=P.refs.map(r=>refTile(r)).join("")+`<div class="radd" onclick="pickFiles()">${ic("upload")}<span>رفع صور</span></div>`}
+function drawRefPage(){$("rbig").innerHTML=P.refs.map(r=>refTile(r)).join("")+`<div class="radd" onclick="pickFiles()">${ic("upload")}<span>Upload images</span></div>`}
 
 /* refs upload (button + drag & drop) */
 function pickFiles(){$("file").click()}
@@ -464,7 +482,7 @@ async function uploadFiles(list){list=list.filter(f=>/image\//.test(f.type));if(
   // new refs are ON by default; keep within 4
   let free=4-before;const off=r.names.filter(()=>free--<=0);
   for(const n of off)await post("update",{ref_toggle:{name:n,on:false}});
-  await loadProject();toast(`تمت إضافة ${r.names.length} مرجع`+(off.length?` (${off.length} موقفة لأن الحد 4)`:""))}
+  await loadProject();toast(`Added ${r.names.length} reference(s)`+(off.length?` (${off.length} off — max 4 active)`:""))}
 let dragN=0;const fc=$("v-project");
 fc.addEventListener("dragenter",e=>{if([...e.dataTransfer.types].includes("Files")){dragN++;$("drop").classList.add("on")}});
 fc.addEventListener("dragleave",()=>{if(--dragN<=0){dragN=0;$("drop").classList.remove("on")}});
@@ -476,11 +494,11 @@ function autoGrow(){const t=$("prompt");t.style.height="auto";t.style.height=Mat
 let draftT;$("prompt").oninput=()=>{autoGrow();clearTimeout(draftT);draftT=setTimeout(()=>post("update",{draft:$("prompt").value}),600)};
 $("prompt").onkeydown=e=>{if(e.key=="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();generate()}};
 function drawComposer(){const on=P.refs.filter(r=>r.on).slice(0,4),pr=prefs();
-  $("mref").innerHTML=on.length?on.map(r=>`<img src="${fimg("refs",r.name,1)}">`).join("")+`<span>${on.length} مرجع</span>`:`<span style="margin:0">بدون مراجع</span>`;
-  const m=S.models[pr.model]||{};$("cchips").innerHTML=[m.label,pr.aspect,`×${pr.count||1}`,pr.transparent?"شفاف":null,on.length&&pr.lock!==false?"أسلوب مثبت":null].filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join("")}
+  $("mref").innerHTML=on.length?on.map(r=>`<img src="${fimg("refs",r.name,1)}">`).join("")+`<span>${on.length} ref${on.length>1?"s":""}</span>`:`<span style="margin:0">No references</span>`;
+  const m=S.models[pr.model]||{};$("cchips").innerHTML=[m.label,pr.aspect,`×${pr.count||1}`,pr.transparent?"Transparent":null,on.length&&pr.lock!==false?"Style locked":null].filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join("")}
 $("genBtn").onclick=generate;
 async function generate(){const prompt=$("prompt").value.trim();if(!prompt){$("prompt").focus();return}
-  if(!S.configured){goSettings();toast("اربط حسابك في Cloudflare أول");return}
+  if(!S.configured){goSettings();toast("Connect your Cloudflare account first");return}
   const pr=prefs(),refs=P.refs.filter(r=>r.on).slice(0,4).map(r=>r.name);
   const r=await post("generate",{prompt,refs,model:pr.model,aspect:pr.aspect,count:pr.count||1,transparent:!!pr.transparent,lock:pr.lock!==false,seed:$("seed").value});
   if(!r.ok){toast(r.error);return}
@@ -499,56 +517,64 @@ $("fq").oninput=drawFeed;
 document.querySelectorAll("#fseg button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll("#fseg button").forEach(x=>x.classList.toggle("on",x==b));drawFeed()});
 function drawFeed(){if(!P)return;const q=$("fq").value.toLowerCase(),fav=new Set(P.favorites||[]);
   let imgs=P.images.filter(i=>(filter!="fav"||fav.has(i.name))&&(!q||(i.prompt||"").toLowerCase().includes(q)||i.name.toLowerCase().includes(q)));
-  lbList=imgs;$("fcount").textContent=`${imgs.length} صورة`;
+  lbList=imgs;$("fcount").textContent=`${imgs.length} images`;
   let html="";
   // pending jobs on top
   jobs.filter(j=>j.status=="queued"||j.status=="running"||j.status=="error").slice().reverse().forEach(j=>{
     const left=j.count-j.done,ar=AR[j.aspect]||1;
-    html+=`<div class="batch"><div class="bh"><div class="pr">${esc(j.prompt)}</div><span class="tm">${j.status=="queued"?"في الانتظار":j.status=="running"?`جاري ${j.done+1}/${j.count}`:"فشل"}</span></div><div class="bgrid">`+
+    html+=`<div class="batch"><div class="bh"><div class="pr">${esc(j.prompt)}</div><span class="tm">${j.status=="queued"?"Queued":j.status=="running"?`Generating ${j.done+1}/${j.count}`:"Failed"}</span></div><div class="bgrid">`+
       (j.status=="error"?`<div class="ph err" style="--ar:${ar}">${esc(j.error)}</div>`:Array.from({length:left},()=>`<div class="ph" style="--ar:${ar}">${ic("spark")}</div>`).join(""))+`</div></div>`});
   // group done images by batch (consecutive)
   const groups=[];imgs.forEach(i=>{const g=groups[groups.length-1];if(g&&g.batch==i.batch)g.items.push(i);else groups.push({batch:i.batch,items:[i]})});
   groups.forEach(g=>{const f=g.items[0];html+=`<div class="batch"><div class="bh"><div class="pr">${esc(f.prompt||f.name)}</div>${f.refs&&f.refs.length?`<div class="mini">${f.refs.slice(0,4).map(n=>`<img title="${esc(n)}" src="${fimg("refs",n,1)}" onerror="this.remove()">`).join("")}</div>`:""}<span class="tm">${ago(f.time)}</span></div><div class="bgrid">`+
-    g.items.map(i=>`<div class="tile" style="--ar:${AR[i.aspect]||1}" onclick="openLb('${encodeURIComponent(i.name)}')"><img loading="lazy" src="${fimg("images",i.name,1)}">${fav.has(i.name)?`<span class="star">${ic("star")}</span>`:""}${i.cleaned_from?`<span class="badge">شفاف</span>`:""}
-      <div class="ov"><button title="مفضلة" onclick="event.stopPropagation();favT('${encodeURIComponent(i.name)}')">${ic("star")}</button><button title="أضف كمرجع" onclick="event.stopPropagation();toRef('${encodeURIComponent(i.name)}')">${ic("img")}</button><button title="نفس الإعداد" onclick="event.stopPropagation();reuse('${encodeURIComponent(i.name)}')">${ic("redo")}</button><button title="تكبير" onclick="event.stopPropagation();openLb('${encodeURIComponent(i.name)}')">${ic("spark")}</button><button title="حذف" class="tdel" onclick="event.stopPropagation();delImg('${encodeURIComponent(i.name)}')">${ic("trash")}</button></div></div>`).join("")+`</div></div>`});
-  if(!html)html=`<div class="empty"><img src="/asset/logo_512.png"><b>${filter=="fav"?"ما فيه مفضلة بعد":"ابدأ أول صورة في هذا المشروع"}</b><div>${P.refs.length?"اكتب وصف تحت واضغط إنشاء.":"أضف صور مرجعية (اسحبها هنا) عشان تطلع الصور بنفس أسلوبها، واكتب وصف تحت."}</div></div>`;
+    g.items.map(i=>`<div class="tile" style="--ar:${AR[i.aspect]||1}" onclick="openLb('${encodeURIComponent(i.name)}')"><img loading="lazy" src="${fimg("images",i.name,1)}">${fav.has(i.name)?`<span class="star">${ic("star")}</span>`:""}${i.cleaned_from?`<span class="badge">PNG</span>`:""}
+      <div class="ov"><button title="Favorite" onclick="event.stopPropagation();favT('${encodeURIComponent(i.name)}')">${ic("star")}</button><button title="Add as reference" onclick="event.stopPropagation();toRef('${encodeURIComponent(i.name)}')">${ic("img")}</button><button title="Same settings" onclick="event.stopPropagation();reuse('${encodeURIComponent(i.name)}')">${ic("redo")}</button><button title="Open" onclick="event.stopPropagation();openLb('${encodeURIComponent(i.name)}')">${ic("spark")}</button><button title="Delete" class="tdel" onclick="event.stopPropagation();delImg('${encodeURIComponent(i.name)}')">${ic("trash")}</button></div></div>`).join("")+`</div></div>`});
+  if(!html)html=`<div class="empty"><img src="/asset/logo_512.png"><b>${filter=="fav"?"No favorites yet":"Create the first image in this project"}</b><div>${P.refs.length?"Write a prompt below and click Generate.":"Add reference images (drag them here) so new images match their style, then write a prompt below."}</div></div>`;
   $("feed").innerHTML=html}
 const byName=n=>P.images.find(i=>i.name==decodeURIComponent(n));
-async function delImg(n){n=decodeURIComponent(n);if(!await confirmBox("حذف الصورة؟",n))return;await post("image_delete",{name:n});closeM("mLb");await loadProject();loadState();toast("تم حذف الصورة")}
+async function delImg(n){n=decodeURIComponent(n);if(!await confirmBox("Delete image?",n))return;await post("image_delete",{name:n});closeM("mLb");await loadProject();loadState();toast("Image deleted")}
 async function favT(n){n=decodeURIComponent(n);const on=!(P.favorites||[]).includes(n);await post("update",{favorite:{name:n,on}});await loadProject();if($("mLb").classList.contains("on"))drawLb()}
-async function toRef(n){n=decodeURIComponent(n);const r=await post("image_to_ref",{name:n});if(r.ok){const onCount=P.refs.filter(x=>x.on).length;if(onCount>=4)await post("update",{ref_toggle:{name:n,on:false}});await loadProject();toast(onCount>=4?"أضيفت للمراجع (موقفة، الحد 4)":"أضيفت للمراجع ومفعّلة")}}
+async function toRef(n){n=decodeURIComponent(n);const r=await post("image_to_ref",{name:n});if(r.ok){const onCount=P.refs.filter(x=>x.on).length;if(onCount>=4)await post("update",{ref_toggle:{name:n,on:false}});await loadProject();toast(onCount>=4?"Added to references (off — max 4 active)":"Added to references and turned on")}}
 async function reuse(n){const i=byName(n);if(!i)return;$("prompt").value=i.prompt||"";autoGrow();
   if(i.refs&&i.refs.length){const have=P.refs.map(r=>r.name),use=i.refs.filter(x=>have.includes(x));await post("update",{refs_only:use})}
   const pr={};if(i.model)pr.model=i.model;if(i.aspect)pr.aspect=i.aspect;pr.transparent=!!i.transparent;await post("update",{prefs:pr});
-  closeM("mLb");await loadProject();$("prompt").focus();toast("رجّعت نفس الوصف والإعدادات والمراجع")}
+  closeM("mLb");await loadProject();$("prompt").focus();toast("Restored the same prompt, settings and references")}
 
 /* lightbox */
 function openLb(n){lbIdx=lbList.findIndex(i=>i.name==decodeURIComponent(n));if(lbIdx<0)return;drawLb();$("mLb").classList.add("on")}
 function lbStep(d){if(!lbList.length)return;lbIdx=(lbIdx+d+lbList.length)%lbList.length;drawLb()}
 function drawLb(){const i=lbList[lbIdx];if(!i)return;$("lbImg").src=fimg("images",i.name);$("lbPrompt").textContent=i.prompt||"—";
-  const m=S.models[i.model]||{};$("lbKv").innerHTML=`<span>الجودة</span><b>${m.label||i.model||"—"}</b><span>المقاس</span><b>${i.aspect||"—"}</b><span>Seed</span><b>${i.seed??"—"}</b><span>الملف</span><b style="word-break:break-all">${esc(i.name)}</b><span>الوقت</span><b>${ago(i.time)}</b>`;
+  const m=S.models[i.model]||{};$("lbKv").innerHTML=`<span>Quality</span><b>${m.label||i.model||"—"}</b><span>Size</span><b>${i.aspect||"—"}</b><span>Seed</span><b>${i.seed??"—"}</b><span>File</span><b style="word-break:break-all">${esc(i.name)}</b><span>Time</span><b>${ago(i.time)}</b>`;
   $("lbRefs").querySelector(".mini").innerHTML=(i.refs||[]).map(n=>`<img title="${esc(n)}" src="${fimg("refs",n,1)}" onerror="this.remove()" style="width:40px;height:40px">`).join("");
   $("lbFav").style.color=(P.favorites||[]).includes(i.name)?"var(--star)":"";
   const N=encodeURIComponent(i.name);
   $("lbFav").onclick=()=>favT(N);$("lbRef").onclick=()=>toRef(N);$("lbReuse").onclick=()=>reuse(N);
-  $("lbCopy").onclick=()=>{navigator.clipboard.writeText(i.prompt||"").then(()=>toast("انسخ الوصف"))};
+  $("lbCopy").onclick=()=>{navigator.clipboard.writeText(i.prompt||"").then(()=>toast("Prompt copied"))};
   $("lbShow").onclick=()=>post("open",{folder:"images",name:i.name});
-  $("lbClean").onclick=async()=>{const b=$("lbClean");b.disabled=true;b.lastChild.textContent="جاري…";const r=await post("image_clean",{name:i.name});b.disabled=false;b.lastChild.textContent="شيل الخلفية";
-    if(r.ok){await loadProject();openLb(encodeURIComponent(r.name));toast("تمت إزالة الخلفية")}else toast(r.error)};
+  $("lbClean").onclick=async()=>{const b=$("lbClean");b.disabled=true;b.lastChild.textContent="Working…";const r=await post("image_clean",{name:i.name});b.disabled=false;b.lastChild.textContent="Remove background";
+    if(r.ok){await loadProject();openLb(encodeURIComponent(r.name));toast("Background removed")}else toast(r.error)};
   $("lbDel").onclick=()=>delImg(N);}
 document.addEventListener("keydown",e=>{const lb=$("mLb").classList.contains("on");
   if(e.key=="Escape")document.querySelectorAll(".modal.on").forEach(m=>m.classList.remove("on"));
-  if(lb&&e.key=="ArrowLeft")lbStep(1);if(lb&&e.key=="ArrowRight")lbStep(-1)});
+  if(lb&&e.key=="ArrowLeft")lbStep(-1);if(lb&&e.key=="ArrowRight")lbStep(1)});
 document.querySelectorAll(".modal").forEach(m=>m.addEventListener("mousedown",e=>{if(e.target==m)m.classList.remove("on")}));
 
 /* settings */
-function fillSettings(){$("acc").value=S.account_id||"";$("home").value=S.home;$("tokHint").textContent=S.configured?"التوكن محفوظ. اتركه فاضي إذا ما تبي تغيّره.":"";
+function fillSettings(){$("acc").value=S.account_id||"";$("home").value=S.home;$("tokHint").textContent=S.configured?"Token saved. Leave empty to keep it.":"";
   const dm=$("defModel"),da=$("defAspect");dm.innerHTML="";da.innerHTML="";Object.entries(S.models).forEach(([k,m])=>dm.add(new Option(m.label,k)));S.aspects.forEach(a=>da.add(new Option(a,a)));dm.value=S.defaults.model;da.value=S.defaults.aspect;
   $("home").nextElementSibling.style.display="none"}
-$("saveKeys").onclick=async()=>{const b=$("saveKeys");b.disabled=true;$("keyMsg").className="msg";$("keyMsg").textContent="جاري الاختبار…";
+$("saveKeys").onclick=async()=>{const b=$("saveKeys");b.disabled=true;$("keyMsg").className="msg";$("keyMsg").textContent="Testing…";
   const body={account_id:$("acc").value.trim()};if($("tok").value.trim())body.api_token=$("tok").value.trim();
   const v=await api("/api/verify",body);b.disabled=false;$("keyMsg").textContent=v.message;$("keyMsg").className="msg "+(v.ok?"ok":"bad");
-  if(v.ok){await api("/api/settings",body);$("tok").value="";await loadState();fillSettings();toast("تم الربط ✓")}};
+  if(v.ok){await api("/api/settings",body);$("tok").value="";await loadState();fillSettings();toast("Connected ✓")}};
+async function drawClaude(){const c=await get("/api/claude");$("clCode").value=c.claude_code;$("aboutVer").textContent="v"+S.version;
+  $("clState").textContent=c.connected?"Connected":"Not connected";$("clState").style.color=c.connected?"var(--ok)":"var(--mut)";
+  $("clHint").textContent=!c.desktop_found?"Claude Desktop not found on this computer. Install it from claude.ai/download, or use Claude Code below.":
+    c.connected?"Restart Claude Desktop to load StyleLock. In a chat, StyleLock's tools appear under the connectors menu.":"Adds StyleLock to Claude Desktop's settings (a backup is kept). Then restart Claude Desktop.";
+  $("clOn").disabled=!c.desktop_found||c.connected;$("clOff").disabled=!c.connected}
+$("clOn").onclick=async()=>{const r=await api("/api/claude/connect",{on:true});toast(r.ok?"Added to Claude Desktop — restart it":r.error);drawClaude()};
+$("clOff").onclick=async()=>{const r=await api("/api/claude/connect",{on:false});toast(r.ok?"Removed from Claude Desktop":r.error);drawClaude()};
+$("clCopy").onclick=()=>navigator.clipboard.writeText($("clCode").value).then(()=>toast("Copied"));
 $("defModel").onchange=e=>api("/api/settings",{model:e.target.value}).then(loadState);
 $("defAspect").onchange=e=>api("/api/settings",{aspect:e.target.value}).then(loadState);
 
