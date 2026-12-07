@@ -391,7 +391,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {"ok": True})
         if act == "delete":
             TRASH.mkdir(exist_ok=True)
-            shutil.move(str(d), TRASH / f"{pid}-{int(time.time())}")
+            target = TRASH / f"{pid}-{int(time.time())}"
+            try:
+                os.replace(d, target)                      # fast move on the same drive
+            except OSError:
+                try:
+                    shutil.copytree(d, target)
+                    shutil.rmtree(d, ignore_errors=True)
+                except Exception as e:
+                    raise engine.EngineError(f"ما قدرت أحذف المشروع. سكّر أي مجلد أو صورة مفتوحة منه وجرب مرة ثانية. ({e})")
+            if d.exists():
+                raise engine.EngineError("بعض ملفات المشروع مفتوحة في برنامج ثاني. سكّرها وجرب مرة ثانية.")
             return self.send(200, {"ok": True})
         if act == "generate":
             job = submit_job(pid, b)
