@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset=".55" stop-color="#4F46E5"/><stop offset="1" stop-color="#06B6D4"/></linearGradient>
+<radialGradient id="shC" cx=".3" cy=".2" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="skC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+</defs>
+<rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgC)"/>
+<rect x="16" y="16" width="480" height="480" rx="112" fill="url(#shC)"/>
+
+<rect x="126" y="250" width="260" height="190" rx="46" fill="#fff"/>
+<path d="M330,170 C330,120 290,96 254,96 C208,96 178,126 182,162 C186,200 230,206 256,214 C284,222 330,232 330,270" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"/>
+<path d="M256,293 C267.44,333.56 267.44,333.56 308,345 C267.44,356.44 267.44,356.44 256,397 C244.56,356.44 244.56,356.44 204,345 C244.56,333.56 244.56,333.56 256,293 Z" fill="url(#skC)"/>
+</svg>

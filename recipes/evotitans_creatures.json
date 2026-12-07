@@ -1,0 +1,24 @@
+{
+  "_note": "Style recipe for EVOTITANS creature icons. Edit descriptions here, not in the script.",
+  "template": "Using the reference images as the exact style guide (image 0 and image 1 are finished icons of the same set): make a new creature icon in exactly the same style. Same sticker cartoon look, thick dark-brown outline, bold cel shading with glossy highlights, head-and-neck bust seen from the side, facing left, fierce determined amber eye, plain white background inside a rounded square {frame} frame with a thin black outer line, same framing, size and line weight as the references. Creature: {name}, {description}. No text, no watermark.",
+  "frames": {
+    "Common": "grey",
+    "Rare": "blue",
+    "Epic": "purple",
+    "Legendary": "gold",
+    "Exotic": "red"
+  },
+  "creatures": {
+    "Triceratops":   {"rarity": "Common", "description": "green skin, big frill with orange edge, two long cream brow horns and a short nose horn, parrot beak"},
+    "Coelophysis":   {"rarity": "Common", "description": "slim orange-brown raptor-like head, long snout with small sharp teeth, cream throat"},
+    "Gigantoraptor": {"rarity": "Rare",   "description": "feathered oviraptorosaur, crimson-magenta feathers, big cream hooked beak, orange face feathers"},
+    "Pteranodon":    {"rarity": "Rare",   "description": "long teal beak, long orange head crest, navy blue head, orange wing behind the neck"},
+    "Sauroposeidon": {"rarity": "Epic",   "description": "very long upright neck, small head, dark green back with sandy-yellow belly stripe"},
+    "Tyrannotitan":  {"rarity": "Epic",   "description": "huge red carnivore head with open jaws and white teeth, dark stripes, tan lower jaw"},
+    "Stegosaurus":   {"rarity": "Common", "description": "olive-green skin, tall orange back plates rising behind the neck, small beak-like snout"},
+    "Shunosaurus":   {"rarity": "Common", "description": "small long-necked sauropod with a small blunt head, sandy-green skin with darker stripes, spiked bony tail club curling beside the neck"},
+    "Saurolophus":   {"rarity": "Common", "description": "duck-billed hadrosaur, one solid backward-pointing spike crest on top of the head, tan skin with dark brown stripes"},
+    "Plateosaurus":  {"rarity": "Common", "description": "early long-necked dinosaur with a small head, brown skin with cream stripes, one big curved thumb claw raised beside the neck"},
+    "Corythosaurus": {"rarity": "Rare",   "description": "duck-billed hadrosaur, tall rounded helmet-shaped crest in red-orange, sage-green skin"}
+  }
+}
