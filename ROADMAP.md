@@ -13,10 +13,15 @@
 - [x] Settings screen: Cloudflare keys saved locally + connection test
 - [x] Data in Documents/StyleLock, metadata (prompt, seed, refs) per image
 
+## v0.3 — projects
+- [x] Projects: own references, images, settings and style note; home dashboard with covers
+- [x] Project references ON by default (max 4 active), toggle per image, drag & drop anywhere
+- [x] Background queue with live placeholders; feed grouped by batch; search; favorites
+- [x] Lightbox: details, prev/next, reuse settings, copy prompt, add as reference, remove background, show in folder
+- [x] Daily free-usage meter (local estimate)
+
 ## Next
 - [ ] Windows installer: one `StyleLock-Setup.exe` (PyInstaller + Inno Setup), Start-menu icon, no Python needed
 - [ ] First-run wizard: explain Cloudflare, open sign-up, guide the user to make their own token, test it, save it locally (each user uses their own account)
-- [ ] Projects: separate refs / recipes / outputs per project
-- [ ] Daily usage meter (images left today)
 - [ ] Claude integration: skill that calls the installed app
 - [ ] (user's list of improvements)

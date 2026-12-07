@@ -176,6 +176,9 @@ def generate(account, token, prompt, ref_paths=(), model="klein-9b", aspect="1:1
             img = make_transparent(img)
         stamp = time.strftime("%Y%m%d-%H%M%S")
         path = out_dir / f"{name}_{stamp}_{i+1}.png"
+        k = 2
+        while path.exists():
+            path = out_dir / f"{name}_{stamp}_{i+1}-{k}.png"; k += 1
         img.save(path, "PNG")
         meta = {"prompt": prompt, "model": model, "aspect": aspect, "seed": s, "refs": [Path(p).name for p in ref_paths],
                 "transparent": transparent}

@@ -6,317 +6,544 @@
 <title>StyleLock</title>
 <style>
 :root{
-  --bg:#0B0D17;--side:#0F1220;--panel:#151a2d;--panel2:#1b2138;--line:#262d4a;--line2:#323a60;
-  --txt:#EEF0FF;--mut:#8d93b8;--dim:#5f6588;--acc:#8B5CF6;--acc2:#4F46E5;--cy:#06B6D4;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;
+  --bg:#090B14;--bg2:#0C0F1C;--side:#0D1020;--panel:#121629;--panel2:#181D35;--panel3:#1F2542;
+  --line:#21274A;--line2:#2C345E;--txt:#EDEFFF;--mut:#9097C2;--dim:#5E658E;
+  --acc:#8B5CF6;--acc2:#6366F1;--cy:#22D3EE;--ok:#34D399;--bad:#F87171;--warn:#FBBF24;--star:#FACC15;
   --grad:linear-gradient(135deg,#7C3AED 0%,#4F46E5 55%,#06B6D4 100%);
+  --r:14px;--sh:0 10px 30px #0008;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 "Segoe UI",Tahoma,system-ui,sans-serif;display:flex;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 "Segoe UI",Tahoma,system-ui,sans-serif;display:flex;overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
-::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3050;border-radius:8px}
-/* sidebar */
-aside{width:220px;flex:none;background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
-.brand img{width:36px;height:36px;border-radius:9px}
-.brand b{font-size:18px;letter-spacing:.3px}.brand small{display:block;color:var(--dim);font-size:11px}
-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--mut);cursor:pointer;margin-bottom:4px;user-select:none}
-nav a svg{width:18px;height:18px;flex:none}
-nav a:hover{background:#171c31;color:var(--txt)}
-nav a.on{background:var(--panel2);color:#fff;box-shadow:inset -3px 0 0 var(--acc)}
-.side-foot{margin-top:auto;padding:10px;border-top:1px solid var(--line);color:var(--dim);font-size:12px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;background:var(--bad)}.dot.ok{background:var(--ok)}
-/* main */
-main{flex:1;overflow:auto;padding:26px 30px}
-.view{display:none;max-width:1180px;margin:0 auto}.view.on{display:block}
-h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
-@media(max-width:1050px){.grid2{grid-template-columns:1fr}}
-label.l{display:block;color:var(--mut);font-size:12.5px;margin:14px 0 6px}
-textarea,input[type=text],input[type=password],input[type=number],select{width:100%;background:#0f1324;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;outline:none}
-textarea:focus,input:focus,select:focus{border-color:var(--acc)}
-textarea#prompt{min-height:120px;resize:vertical;font-size:15px}
-.btn{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:var(--acc)}.btn.sm{padding:5px 10px;font-size:12.5px}
-.btn.pri{background:var(--grad);border:0;color:#fff;font-weight:700}
-.btn.big{width:100%;padding:14px;font-size:16px;border-radius:12px;margin-top:16px}
-.btn:disabled{opacity:.55;cursor:wait}
+button{cursor:pointer}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#262c50;border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+
+/* ---------- sidebar ---------- */
+aside{width:250px;flex:none;background:var(--side);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;cursor:pointer}
+.brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 4px 14px #6d4ee855}
+.brand b{font-size:17px}.brand small{display:block;color:var(--dim);font-size:11px;margin-top:-2px}
+.newp{margin:4px 14px 14px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:11px;border:1px dashed var(--line2);background:transparent;color:var(--mut)}
+.newp:hover{border-color:var(--acc);color:#fff;background:#151935}
+.sec{padding:0 18px 6px;color:var(--dim);font-size:11.5px;letter-spacing:.3px}
+.plist{flex:1;overflow:auto;padding:0 8px}
+.pitem{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;cursor:pointer;color:var(--mut);margin-bottom:2px}
+.pitem:hover{background:#141833;color:var(--txt)}
+.pitem.on{background:var(--panel2);color:#fff;box-shadow:inset -3px 0 0 var(--acc)}
+.pitem .cv{width:30px;height:30px;border-radius:8px;background:#1b2040 center/cover;flex:none;display:grid;place-items:center;font-weight:700;color:#8b93d1;font-size:13px}
+.pitem .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem .ct{font-size:11px;color:var(--dim)}
+.sfoot{border-top:1px solid var(--line);padding:12px 14px}
+.meter{background:#0f1226;border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:10px}
+.meter .bar{height:6px;border-radius:6px;background:#232846;overflow:hidden;margin:7px 0 5px}
+.meter .bar i{display:block;height:100%;background:var(--grad);border-radius:6px;transition:width .4s}
+.meter .t{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;border:0;background:none;color:var(--mut);text-align:right}
+.navbtn:hover,.navbtn.on{background:var(--panel2);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:auto;box-shadow:0 0 0 3px #f8717122}.dot.ok{background:var(--ok);box-shadow:0 0 0 3px #34d39922}
+
+/* ---------- main ---------- */
+main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.view{display:none;flex:1;min-height:0}.view.on{display:flex}
+.scroll{overflow:auto}
+.page{max-width:1240px;margin:0 auto;padding:30px 34px;width:100%}
+h1{font-size:24px;margin:0;font-weight:700}.sub{color:var(--mut);margin:4px 0 22px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:var(--acc);background:var(--panel3)}
+.btn.pri{background:var(--grad);border:0;color:#fff;font-weight:700;box-shadow:0 6px 18px #5b45e444}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;border-color:transparent;color:var(--mut)}.btn.ghost:hover{color:#fff;background:var(--panel2)}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
 .btn.danger:hover{border-color:var(--bad);color:var(--bad)}
-.seg{display:flex;background:#0f1324;border:1px solid var(--line2);border-radius:10px;padding:3px;gap:3px}
-.seg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 6px;cursor:pointer;color:var(--mut)}
-.seg button.on{background:var(--panel2);color:#fff;box-shadow:0 0 0 1px var(--line2)}
-.seg button small{display:block;font-size:10.5px;color:var(--dim)}
-.row{display:flex;gap:10px;align-items:center}.row>.f{flex:1}
-.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#0f1324;border:1px solid var(--line2);border-radius:10px;margin-top:8px;cursor:pointer}
-.toggle small{display:block;color:var(--dim);font-size:11.5px}
-.sw{width:38px;height:22px;border-radius:20px;background:#2a3050;position:relative;flex:none;transition:.2s}
-.sw:after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
-.toggle.on .sw{background:var(--acc)}.toggle.on .sw:after{right:19px}
-/* refs strip */
-.refs{display:flex;gap:10px;flex-wrap:wrap;min-height:92px;padding:10px;border:1.5px dashed var(--line2);border-radius:12px;background:#0f1324}
-.refs.drag{border-color:var(--acc);background:#16133a}
-.rf{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;background:#fff1;flex:none}
-.rf img{width:100%;height:100%;object-fit:contain}
-.rf .x{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#000a;border:0;color:#fff;cursor:pointer;font-size:12px;line-height:20px;padding:0}
-.rf .n{position:absolute;bottom:3px;right:3px;background:var(--acc);color:#fff;border-radius:6px;font-size:11px;padding:0 5px}
-.addref{width:84px;height:84px;border-radius:10px;border:1.5px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);cursor:pointer;font-size:12px;gap:2px}
-.addref:hover{border-color:var(--acc);color:#fff}
-.hint{color:var(--dim);font-size:12px;margin-top:6px}
-.styles{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.chip{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line2);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:13px}
-.chip:hover{border-color:var(--acc)}.chip img{width:20px;height:20px;border-radius:5px;object-fit:cover}
-.chip .del{color:var(--dim);margin-right:2px}.chip .del:hover{color:var(--bad)}
-/* results */
-.stage{min-height:420px;display:flex;flex-direction:column}
-.stage .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--dim);text-align:center;gap:10px}
-.stage .empty img{width:70px;opacity:.35;border-radius:16px}
-.res{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.tile{background:#0f1324;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;position:relative}
-.tile img{width:100%;aspect-ratio:1/1;object-fit:contain;display:block;background:repeating-conic-gradient(#1a1f36 0 25%,#141829 0 50%) 0/18px 18px}
-.tile .cap{padding:7px 9px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile:hover{border-color:var(--acc)}
-.busy{display:none;align-items:center;gap:10px;color:var(--mut);margin-top:12px}
-.busy.on{display:flex}.spin{width:18px;height:18px;border:2px solid #333a62;border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
-.err{background:#2a1220;border:1px solid #5b2337;color:#fecaca;border-radius:10px;padding:10px 12px;margin-top:12px;display:none}
-.banner{background:linear-gradient(135deg,#2a1d63,#13244a);border:1px solid #3f3a8a;border-radius:14px;padding:16px 18px;margin-bottom:18px;display:none}
-.banner b{font-size:15px}
-.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}.toolbar input{max-width:320px}
-.gal{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.steps{margin:6px 0 0;padding-right:18px;color:var(--mut)}.steps li{margin:6px 0}.steps b{color:var(--txt)}
-a.ext{color:#a5b4fc}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ib{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid transparent;background:none;color:var(--mut)}
+.ib:hover{background:var(--panel2);color:#fff;border-color:var(--line2)}
+input[type=text],input[type=password],input[type=number],textarea,select{width:100%;background:#0d1022;border:1px solid var(--line2);border-radius:10px;padding:9px 12px;outline:none;transition:.15s}
+input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #8b5cf622}
+label.l{display:block;color:var(--mut);font-size:12px;margin:14px 0 6px}
+
+/* ---------- home ---------- */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.2s}
+.pcard:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:var(--sh)}
+.pcard .cover{aspect-ratio:16/10;background:#14183a center/cover;position:relative;display:grid;place-items:center}
+.pcard .cover .ph{font-size:44px;font-weight:800;color:#2b3266}
+.pcard .meta{padding:12px 14px}.pcard .meta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .meta span{color:var(--dim);font-size:12px}
+.pcard.add{border-style:dashed;display:grid;place-items:center;min-height:220px;color:var(--mut)}
+.pcard.add:hover{color:#fff;border-color:var(--acc)}
+.hero{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#1c1446,#0f1d3c);border:1px solid #2e2a6b;border-radius:18px;padding:22px 24px;margin-bottom:24px}
+.hero img{width:64px;height:64px;border-radius:16px}.hero h2{margin:0 0 4px;font-size:19px}.hero p{margin:0;color:#c3c8ee}
+
+/* ---------- project ---------- */
+#v-project{flex-direction:column}
+.ptop{display:flex;align-items:center;gap:10px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.ptitle{font-size:18px;font-weight:700;background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;max-width:420px;min-width:60px}
+.ptitle:hover{border-color:var(--line2)}.ptitle:focus{border-color:var(--acc);outline:0;background:#0d1022}
+.pstats{color:var(--dim);font-size:12.5px}
+.tabs{display:flex;gap:4px;background:#0d1022;border:1px solid var(--line);border-radius:10px;padding:3px;margin-right:auto}
+.tabs button{border:0;background:none;color:var(--mut);padding:6px 12px;border-radius:8px;font-size:13px}
+.tabs button.on{background:var(--panel2);color:#fff}
+.pbody{flex:1;min-height:0;display:flex}
+.feedcol{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.feed{flex:1;overflow:auto;padding:22px 26px 30px}
+.panel{width:340px;flex:none;border-right:1px solid var(--line);background:var(--bg2);overflow:auto;padding:16px}
+@media(max-width:1100px){.panel{width:300px}}
+.pblock{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.pblock h4{margin:0 0 10px;font-size:13px;display:flex;align-items:center;gap:8px}
+.pblock h4 .c{margin-right:auto;color:var(--dim);font-weight:400;font-size:12px}
+.seg{display:flex;background:#0d1022;border:1px solid var(--line2);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:6px 4px;color:var(--mut);font-size:12.5px;line-height:1.3}
+.seg button.on{background:var(--panel3);color:#fff;box-shadow:0 0 0 1px var(--line2)}
+.seg button small{display:block;font-size:10px;color:var(--dim)}
+.tg{display:flex;align-items:center;gap:10px;padding:9px 2px;cursor:pointer;user-select:none}
+.tg .tx{flex:1}.tg small{display:block;color:var(--dim);font-size:11px}
+.sw{width:36px;height:20px;border-radius:20px;background:#2a3054;position:relative;flex:none;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on .sw{background:var(--acc)}.tg.on .sw:after{right:19px}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rt{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#fff1;cursor:pointer;border:2px solid transparent;transition:.15s}
+.rt img{width:100%;height:100%;object-fit:contain;transition:.15s}
+.rt.on{border-color:var(--acc);box-shadow:0 0 0 3px #8b5cf62a}
+.rt:not(.on) img{opacity:.32;filter:grayscale(.7)}
+.rt .ck{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:#0009;border:1.5px solid #fff8;display:grid;place-items:center}
+.rt.on .ck{background:var(--acc);border-color:var(--acc)}
+.rt .ck svg{width:12px;height:12px;stroke:#fff;stroke-width:3;fill:none;opacity:0}.rt.on .ck svg{opacity:1}
+.rt .rm{position:absolute;bottom:4px;left:4px;width:22px;height:22px;border-radius:7px;background:#000a;border:0;color:#fff;display:none;place-items:center}
+.rt:hover .rm{display:grid}
+.radd{aspect-ratio:1;border-radius:10px;border:1.5px dashed var(--line2);display:grid;place-items:center;color:var(--mut);cursor:pointer;text-align:center;font-size:11.5px}
+.radd:hover{border-color:var(--acc);color:#fff}
+.hint{color:var(--dim);font-size:11.5px;margin-top:8px}
+.warnbox{background:#2a2310;border:1px solid #5a4a14;color:#fde68a;border-radius:10px;padding:8px 10px;font-size:12px;margin-top:8px}
+details summary{cursor:pointer;color:var(--mut);font-size:12.5px;list-style:none;display:flex;align-items:center;gap:6px}
+details summary::-webkit-details-marker{display:none}
+details[open] summary .chev{transform:rotate(90deg)}
+.chev{transition:.2s;width:14px;height:14px}
+
+/* composer */
+.composer{padding:14px 26px 18px;background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.cbox{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:10px 10px 10px 12px;box-shadow:var(--sh);transition:.15s}
+.cbox:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px #8b5cf61f,var(--sh)}
+.cbox textarea{background:none;border:0;box-shadow:none!important;resize:none;min-height:46px;max-height:200px;padding:8px 6px;font-size:15px}
+.crow{display:flex;align-items:center;gap:8px;padding-top:6px}
+.mref{display:flex;align-items:center;gap:-6px}
+.mref img{width:30px;height:30px;border-radius:8px;object-fit:cover;border:2px solid var(--panel);margin-left:-8px;background:#fff1}
+.mref span{font-size:12px;color:var(--mut);margin-right:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;color:var(--mut);background:#0d1022;border:1px solid var(--line);border-radius:20px;padding:3px 9px}
+.gen{margin-right:auto;padding:10px 20px;border-radius:12px;font-size:15px}
+.kbd{font-size:10.5px;color:#ffffffaa;background:#ffffff22;border-radius:5px;padding:0 5px;margin-right:4px}
+
+/* feed */
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.filters input{max-width:260px}
+.batch{margin-bottom:26px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.bh{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.bh .pr{flex:1;min-width:0;color:#d7daf6;font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bh .tm{color:var(--dim);font-size:11.5px;white-space:nowrap}
+.bh .mini{display:flex;gap:4px}.bh .mini img{width:22px;height:22px;border-radius:6px;object-fit:cover;background:#fff1}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{position:relative;border-radius:14px;overflow:hidden;background:repeating-conic-gradient(#171b33 0 25%,#12152a 0 50%) 0/18px 18px;cursor:zoom-in;border:1px solid var(--line);transition:.2s}
+.tile img{width:100%;display:block;aspect-ratio:var(--ar,1);object-fit:contain}
+.tile:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:var(--sh)}
+.tile .ov{position:absolute;inset:0;background:linear-gradient(to top,#000c,transparent 45%);opacity:0;transition:.2s;display:flex;align-items:flex-end;padding:8px;gap:6px}
+.tile:hover .ov{opacity:1}
+.tile .ov button{width:32px;height:32px;border-radius:9px;border:0;background:#ffffff1f;backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center}
+.tile .ov button:hover{background:#ffffff38}
+.tile .star{position:absolute;top:8px;right:8px;color:var(--star);filter:drop-shadow(0 1px 2px #000)}
+.tile .badge{position:absolute;top:8px;left:8px;font-size:10.5px;background:#000a;color:#fff;border-radius:6px;padding:1px 6px}
+.ph{aspect-ratio:var(--ar,1);border-radius:14px;border:1px solid var(--line);background:linear-gradient(110deg,#121629 30%,#1d2346 50%,#121629 70%);background-size:300% 100%;animation:sh 1.6s infinite linear;display:grid;place-items:center;color:var(--mut);font-size:12px}
+@keyframes sh{from{background-position:100% 0}to{background-position:-200% 0}}
+.ph.err{animation:none;background:#2a1220;border-color:#5b2337;color:#fecaca;padding:12px;text-align:center}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--mut);padding:60px 20px;gap:10px}
+.empty img{width:76px;border-radius:18px;opacity:.5}.empty b{color:var(--txt);font-size:16px}
+.drop{position:absolute;inset:10px;border:2px dashed var(--acc);border-radius:18px;background:#1a1240d9;display:none;place-items:center;z-index:5;font-size:17px;color:#fff;pointer-events:none}
+.drop.on{display:grid}
+.refpage .rbig{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+
+/* modals */
+.modal{position:fixed;inset:0;background:#04050bd9;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:20;padding:28px}
+.modal.on{display:flex;animation:in .2s}
+.dlg{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:22px;width:100%;max-width:460px;box-shadow:var(--sh)}
+.dlg h3{margin:0 0 4px}.dlg .sub{margin-bottom:12px}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-start;margin-top:18px}
+.lb{display:grid;grid-template-columns:minmax(0,1fr) 330px;width:100%;max-width:1300px;height:100%;max-height:92vh;background:var(--panel);border:1px solid var(--line2);border-radius:18px;overflow:hidden}
+.lb .pic{position:relative;background:repeating-conic-gradient(#171b33 0 25%,#12152a 0 50%) 0/22px 22px;display:flex;align-items:center;justify-content:center;min-height:0}
+.lb .pic img{max-width:100%;max-height:100%;object-fit:contain}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:#000a;color:#fff;display:grid;place-items:center}
+.lb .nav.p{right:14px}.lb .nav.n{left:14px}
+.lb .info{padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;border-right:1px solid var(--line)}
+.pbox{background:#0d1022;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;max-height:200px;overflow:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12.5px;color:var(--mut)}.kv b{color:var(--txt);font-weight:600}
+.lacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.lacts .btn{justify-content:center}
+.x{position:absolute;top:16px;left:18px;z-index:2}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1d2244;border:1px solid var(--line2);padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:40;pointer-events:none;box-shadow:var(--sh)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.steps{margin:8px 0 0;padding-right:20px;color:var(--mut)}.steps li{margin:7px 0}.steps b{color:var(--txt)}
+a{color:#a5b4fc}
 .msg{margin-top:10px;font-size:13px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
-/* modal */
-.modal{position:fixed;inset:0;background:#05060cd9;display:none;align-items:center;justify-content:center;z-index:9;padding:30px}
-.modal.on{display:flex}
-.mbox{background:var(--panel);border:1px solid var(--line2);border-radius:16px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);max-width:1100px;width:100%;max-height:90vh;overflow:hidden}
-.mbox .pic{background:repeating-conic-gradient(#1a1f36 0 25%,#141829 0 50%) 0/22px 22px;display:flex;align-items:center;justify-content:center;min-height:0}
-.mbox .pic img{max-width:100%;max-height:86vh;object-fit:contain}
-.mbox .info{padding:18px;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.kv{font-size:12.5px;color:var(--mut)}.kv b{color:var(--txt);font-weight:600}
-.pbox{background:#0f1324;border:1px solid var(--line2);border-radius:10px;padding:10px;font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
-.close{position:absolute;top:18px;left:22px;font-size:26px;color:var(--mut);cursor:pointer;background:none;border:0}
-.picker .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:60vh;overflow:auto;padding:4px}
-.picker .it{border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#fff1}
-.picker .it img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
-.picker .it.sel{border-color:var(--acc)}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e2442;border:1px solid var(--line2);padding:10px 18px;border-radius:10px;display:none;z-index:20}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:1000px){.g2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.menu{position:absolute;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:var(--sh);z-index:30;min-width:190px;display:none}
+.menu.on{display:block}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:right;color:var(--txt)}
+.menu button:hover{background:var(--panel3)}.menu button.d{color:var(--bad)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20L14 10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+</svg>
+
 <aside>
-  <div class="brand"><img src="/asset/logo_512.png" alt=""><div><b>StyleLock</b><small id="ver"></small></div></div>
-  <nav>
-    <a data-v="create" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>إنشاء</a>
-    <a data-v="gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>معرض الصور</a>
-    <a data-v="refs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>الصور المرجعية</a>
-    <a data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</a>
-  </nav>
-  <div class="side-foot"><span class="dot" id="dot"></span><span id="conn">غير مربوط</span></div>
+  <div class="brand" onclick="goHome()"><img src="/asset/logo_512.png" alt=""><div><b>StyleLock</b><small id="ver"></small></div></div>
+  <button class="newp" onclick="openNewProject()"><svg class="i"><use href="#i-plus"/></svg>مشروع جديد</button>
+  <div class="sec">المشاريع</div>
+  <div class="plist" id="plist"></div>
+  <div class="sfoot">
+    <div class="meter" title="تقدير محلي حسب أسعار Cloudflare. يتجدد 00:00 UTC">
+      <div class="t"><span>رصيد اليوم المجاني</span><span id="mPct"></span></div>
+      <div class="bar"><i id="mBar" style="width:0"></i></div>
+      <div class="t"><span id="mLeft"></span></div>
+    </div>
+    <button class="navbtn" id="navHome" onclick="goHome()"><svg class="i"><use href="#i-home"/></svg>كل المشاريع</button>
+    <button class="navbtn" id="navSet" onclick="goSettings()"><svg class="i"><use href="#i-gear"/></svg>الإعدادات<span class="dot" id="dot"></span></button>
+  </div>
 </aside>
 
 <main>
-<!-- CREATE -->
-<section class="view on" id="v-create">
-  <div class="banner" id="welcome"><b>أهلاً بك في StyleLock 👋</b><div style="color:#c7cbf0;margin-top:4px">قبل أول صورة، اربط حسابك المجاني في Cloudflare من <a class="ext" href="#" onclick="go('settings');return false">الإعدادات</a>. تاخذ دقيقتين.</div></div>
-  <h1>إنشاء صورة</h1><p class="sub">اكتب وش تبي، وأضف صور مرجعية عشان تطلع الصورة الجديدة بنفس أسلوبها.</p>
-  <div class="grid2">
-    <div class="card">
-      <div class="styles" id="styles"></div>
-      <label class="l" style="margin-top:0">الوصف</label>
-      <textarea id="prompt" placeholder="مثال: a fierce green dragon head, side view, glossy cartoon sticker style..."></textarea>
-      <div class="hint">الإنجليزي يعطي نتائج أدق.</div>
+<!-- HOME -->
+<section class="view scroll on" id="v-home"><div class="page">
+  <div class="hero hidden" id="hero"><img src="/asset/logo_512.png" alt=""><div><h2>أهلاً بك في StyleLock</h2><p>اربط حسابك المجاني في Cloudflare عشان تبدأ تولّد. تاخذ دقيقتين.</p></div><button class="btn pri" style="margin-right:auto" onclick="goSettings()">ربط الحساب</button></div>
+  <div style="display:flex;align-items:end;gap:12px"><div><h1>مشاريعك</h1><p class="sub">كل مشروع له صوره المرجعية وأسلوبه وصوره الخاصة.</p></div>
+    <button class="btn pri" style="margin-right:auto;margin-bottom:22px" onclick="openNewProject()"><svg class="i"><use href="#i-plus"/></svg>مشروع جديد</button></div>
+  <div class="pgrid" id="pgrid"></div>
+</div></section>
 
-      <label class="l">الصور المرجعية (لين 4) — اسحب صور هنا أو اختر من المكتبة</label>
-      <div class="refs" id="refStrip"></div>
-      <div class="toggle on" id="tLock"><div>تثبيت الأسلوب<small>يطلب من النموذج يقلّد أسلوب المراجع بالضبط</small></div><div class="sw"></div></div>
-
-      <label class="l">الجودة</label>
-      <div class="seg" id="segModel"></div>
-      <div class="row">
-        <div class="f"><label class="l">المقاس</label><div class="seg" id="segAspect"></div></div>
+<!-- PROJECT -->
+<section class="view" id="v-project">
+  <div class="ptop">
+    <input class="ptitle" id="ptitle" spellcheck="false">
+    <span class="pstats" id="pstats"></span>
+    <div class="tabs" id="ptabs"><button data-t="feed" class="on">الصور</button><button data-t="refs">المراجع</button></div>
+    <button class="ib" title="فتح مجلد المشروع" onclick="post('open',{})"><svg class="i"><use href="#i-folder"/></svg></button>
+    <button class="ib" title="المزيد" id="pmenuBtn"><svg class="i"><use href="#i-dots"/></svg></button>
+  </div>
+  <div class="pbody">
+    <div class="feedcol" id="feedcol">
+      <div class="feed" id="feedWrap">
+        <div class="filters" id="filters">
+          <div class="seg" id="fseg" style="width:auto"><button data-f="all" class="on">الكل</button><button data-f="fav">المفضلة</button></div>
+          <input type="text" id="fq" placeholder="بحث في الوصف…">
+          <span class="pstats" id="fcount" style="margin-right:auto"></span>
+        </div>
+        <div id="feed"></div>
+        <div class="refpage hidden" id="refpage">
+          <div class="filters"><b>كل الصور المرجعية للمشروع</b><span class="pstats">اضغط على صورة لتفعيلها أو إيقافها (لين 4 مفعّلة)</span>
+            <button class="btn sm" style="margin-right:auto" onclick="pickFiles()"><svg class="i"><use href="#i-upload"/></svg>رفع صور</button></div>
+          <div class="rbig" id="rbig"></div>
+        </div>
       </div>
-      <div class="row">
-        <div class="f"><label class="l">عدد النسخ</label><div class="seg" id="segCount"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
-        <div style="width:150px"><label class="l">Seed (اختياري)</label><input type="number" id="seed" placeholder="عشوائي"></div>
+      <div class="composer" id="composer">
+        <div class="cbox">
+          <textarea id="prompt" rows="1" placeholder="صف الصورة اللي تبيها… (الإنجليزي أدق)"></textarea>
+          <div class="crow">
+            <div class="mref" id="mref"></div>
+            <div class="chips" id="cchips"></div>
+            <button class="btn pri gen" id="genBtn"><svg class="i"><use href="#i-spark"/></svg>إنشاء<span class="kbd">Ctrl+Enter</span></button>
+          </div>
+        </div>
       </div>
-      <div class="toggle" id="tTrans"><div>خلفية شفافة<small>يشيل الخلفية البيضاء بعد التوليد (PNG)</small></div><div class="sw"></div></div>
-
-      <button class="btn pri big" id="go">✨ إنشاء</button>
-      <div class="row" style="margin-top:8px"><button class="btn sm" id="saveStyle">حفظ كأسلوب</button><span class="hint" id="cost" style="margin:0"></span></div>
-      <div class="busy" id="busy"><div class="spin"></div><span id="busyTxt">جاري الإنشاء…</span></div>
-      <div class="err" id="err"></div>
+      <div class="drop" id="drop">أفلت الصور هنا لإضافتها كمراجع للمشروع</div>
     </div>
-    <div class="card stage">
-      <div class="row" style="margin-bottom:12px"><b class="f">النتيجة</b><button class="btn sm" onclick="api('/api/open',{folder:'out'})">فتح المجلد</button></div>
-      <div class="empty" id="empty"><img src="/asset/logo_512.png" alt=""><div>صورك الجديدة بتطلع هنا</div></div>
-      <div class="res" id="results"></div>
+    <div class="panel" id="panel">
+      <div class="pblock">
+        <h4><svg class="i"><use href="#i-img"/></svg>الصور المرجعية<span class="c" id="rcount"></span></h4>
+        <div class="rgrid" id="rgrid"></div>
+        <div id="rwarn"></div>
+        <div class="hint">المفعّلة يقلّد البرنامج أسلوبها. اسحب صور من جهازك على الصفحة لإضافتها.</div>
+      </div>
+      <div class="pblock">
+        <h4><svg class="i"><use href="#i-gear"/></svg>إعدادات الإنشاء</h4>
+        <label class="l" style="margin-top:0">الجودة</label><div class="seg" id="sModel"></div>
+        <label class="l">المقاس</label><div class="seg" id="sAspect"></div>
+        <label class="l">عدد الصور</label><div class="seg" id="sCount"></div>
+        <div class="tg" id="tLock"><div class="tx">تثبيت الأسلوب<small>يقلّد أسلوب المراجع بالضبط</small></div><div class="sw"></div></div>
+        <div class="tg" id="tTrans"><div class="tx">خلفية شفافة<small>يشيل الخلفية البيضاء بعد الإنشاء</small></div><div class="sw"></div></div>
+        <details style="margin-top:6px"><summary><svg class="i chev"><use href="#i-chev"/></svg>متقدم</summary>
+          <label class="l">Seed (نفس الرقم = نفس النتيجة)</label><input type="number" id="seed" placeholder="عشوائي">
+        </details>
+      </div>
+      <div class="pblock">
+        <h4><svg class="i"><use href="#i-edit"/></svg>ملاحظة أسلوب المشروع</h4>
+        <textarea id="note" rows="3" placeholder="تنضاف لكل وصف في هذا المشروع. مثال: white background, thick dark outline, no text"></textarea>
+        <div class="hint">اختياري. تثبت أشياء ما تبي تكتبها كل مرة.</div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- GALLERY -->
-<section class="view" id="v-gallery">
-  <h1>معرض الصور</h1><p class="sub">كل الصور اللي أنشأتها. اضغط على أي صورة لتفاصيلها.</p>
-  <div class="toolbar"><input type="text" id="q" placeholder="بحث بالاسم…"><button class="btn" onclick="api('/api/open',{folder:'out'})">فتح المجلد</button></div>
-  <div class="gal" id="gal"></div>
-</section>
-
-<!-- REFS -->
-<section class="view" id="v-refs">
-  <h1>الصور المرجعية</h1><p class="sub">مكتبة الصور اللي تستخدمها كمرجع للأسلوب.</p>
-  <div class="toolbar"><button class="btn pri" id="upRef">+ رفع صور</button><button class="btn" onclick="api('/api/open',{folder:'refs'})">فتح المجلد</button></div>
-  <div class="gal" id="refGal"></div>
-</section>
-
 <!-- SETTINGS -->
-<section class="view" id="v-settings">
-  <h1>الإعدادات</h1><p class="sub">StyleLock يستخدم حسابك المجاني في Cloudflare لتوليد الصور. كل مستخدم يربط حسابه الخاص.</p>
-  <div class="grid2">
+<section class="view scroll" id="v-settings"><div class="page">
+  <h1>الإعدادات</h1><p class="sub">StyleLock يولّد الصور عن طريق حسابك المجاني في Cloudflare. كل مستخدم يربط حسابه.</p>
+  <div class="g2">
     <div class="card">
       <b>ربط Cloudflare</b>
-      <label class="l">Account ID</label><input type="text" id="acc" placeholder="32 حرف ورقم">
+      <label class="l">Account ID</label><input type="text" id="acc" placeholder="32 حرف ورقم" spellcheck="false">
       <label class="l">API Token</label><input type="password" id="tok" placeholder="الصق التوكن هنا">
       <div class="hint" id="tokHint"></div>
-      <div class="row" style="margin-top:14px"><button class="btn pri" id="saveKeys">حفظ واختبار</button></div>
+      <div style="margin-top:14px"><button class="btn pri" id="saveKeys">حفظ واختبار</button></div>
       <div class="msg" id="keyMsg"></div>
-      <label class="l" style="margin-top:24px">الافتراضي</label>
-      <div class="row"><div class="f"><select id="defModel"></select></div><div class="f"><select id="defAspect"></select></div></div>
+      <label class="l" style="margin-top:24px">الإعداد الافتراضي للمشاريع الجديدة</label>
+      <div class="g2" style="gap:10px"><select id="defModel"></select><select id="defAspect"></select></div>
       <label class="l">مجلد البيانات</label>
-      <div class="row"><input type="text" id="home" readonly class="f"><button class="btn" onclick="api('/api/open',{folder:'home'})">فتح</button></div>
+      <div style="display:flex;gap:8px"><input type="text" id="home" readonly><button class="btn" onclick="fetch('/api/settings',{method:'POST',body:'{}'})">—</button></div>
     </div>
     <div class="card">
       <b>كيف تحصل على المفاتيح (مجاناً)</b>
       <ol class="steps">
-        <li>سو حساب مجاني في <a class="ext" href="https://dash.cloudflare.com/sign-up" target="_blank">dash.cloudflare.com</a>.</li>
-        <li><b>Account ID:</b> من Account home، اضغط ⋯ جنب اسم حسابك ← Copy account ID.</li>
-        <li><b>Token:</b> صورة حسابك ← My Profile ← API Tokens ← Create Token ← قالب <b>Workers AI</b> ← Continue ← Create.</li>
-        <li>الصق الاثنين هنا واضغط حفظ واختبار.</li>
+        <li>سو حساب مجاني في <a href="https://dash.cloudflare.com/sign-up" target="_blank">dash.cloudflare.com</a>.</li>
+        <li><b>Account ID:</b> من Account home ← اضغط ⋯ جنب اسم حسابك ← Copy account ID.</li>
+        <li><b>Token:</b> صورة حسابك ← My Profile ← API Tokens ← Create Token ← قالب <b>Workers AI</b> ← Continue ← Create Token.</li>
+        <li>الصق الاثنين هنا واضغط <b>حفظ واختبار</b>.</li>
       </ol>
-      <div class="hint" style="margin-top:14px">المجاني: 10,000 Neuron يومياً (≈ 7 صور جودة عالية أو ≈ 95 صورة سريعة). يتجدد 00:00 UTC.<br>المفاتيح تنحفظ على جهازك بس.</div>
+      <div class="hint" style="margin-top:16px;line-height:1.8">المجاني: 10,000 Neuron يومياً ≈ 7 صور جودة عالية، أو ≈ 95 صورة سريعة. يتجدد 00:00 UTC (3 الفجر بتوقيت السعودية).<br>المفاتيح تنحفظ على جهازك فقط ولا ترسل لأي مكان غير Cloudflare.</div>
     </div>
   </div>
-</section>
+</div></section>
 </main>
 
-<!-- image modal -->
-<div class="modal" id="mImg"><button class="close" onclick="closeM('mImg')">×</button>
-  <div class="mbox"><div class="pic"><img id="mPic" alt=""></div>
-    <div class="info"><b id="mName" style="word-break:break-all"></b><div class="pbox" id="mPrompt"></div><div class="kv" id="mMeta"></div>
-      <div class="acts">
-        <button class="btn" id="aReuse">استخدم الوصف</button><button class="btn" id="aRef">أضف كمرجع</button>
-        <button class="btn" id="aClean">شيل الخلفية</button><button class="btn" id="aFolder">فتح المجلد</button>
-        <button class="btn danger" id="aDel" style="grid-column:span 2">حذف</button>
-      </div></div></div></div>
-<!-- ref picker -->
-<div class="modal picker" id="mPick"><button class="close" onclick="closeM('mPick')">×</button>
-  <div class="card" style="max-width:900px;width:100%"><div class="row" style="margin-bottom:12px"><b class="f">اختر صور مرجعية (لين 4)</b><button class="btn" id="pickUp">+ رفع من الجهاز</button><button class="btn pri" onclick="closeM('mPick')">تم</button></div>
-  <div class="grid" id="pickGrid"></div></div></div>
+<!-- new project -->
+<div class="modal" id="mNew"><div class="dlg">
+  <h3>مشروع جديد</h3><p class="sub">اسم المشروع، وتقدر تضيف ملاحظة أسلوب تنضاف لكل صورة.</p>
+  <label class="l">الاسم</label><input type="text" id="npName" placeholder="مثال: أيقونات اللعبة">
+  <label class="l">ملاحظة الأسلوب (اختياري)</label><textarea id="npNote" rows="3" placeholder="white background, thick outline…"></textarea>
+  <div class="acts"><button class="btn pri" id="npGo">إنشاء المشروع</button><button class="btn ghost" onclick="closeM('mNew')">إلغاء</button></div>
+</div></div>
+<!-- confirm -->
+<div class="modal" id="mConfirm"><div class="dlg"><h3 id="cfT"></h3><p class="sub" id="cfS"></p>
+  <div class="acts"><button class="btn pri" id="cfOk">تأكيد</button><button class="btn ghost" onclick="closeM('mConfirm')">إلغاء</button></div></div></div>
+<!-- lightbox -->
+<div class="modal" id="mLb"><div class="lb">
+  <div class="pic"><img id="lbImg" alt=""><button class="nav p" onclick="lbStep(-1)"><svg class="i" style="transform:rotate(180deg)"><use href="#i-chev"/></svg></button><button class="nav n" onclick="lbStep(1)"><svg class="i"><use href="#i-chev"/></svg></button><button class="ib x" style="background:#000a;color:#fff" onclick="closeM('mLb')"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="info">
+    <div style="display:flex;align-items:center;gap:8px"><b style="flex:1">تفاصيل الصورة</b><button class="ib" id="lbFav" title="مفضلة"><svg class="i"><use href="#i-star"/></svg></button></div>
+    <div class="pbox" id="lbPrompt"></div>
+    <div class="kv" id="lbKv"></div>
+    <div id="lbRefs" class="bh"><div class="mini"></div></div>
+    <div class="lacts">
+      <button class="btn" id="lbReuse"><svg class="i"><use href="#i-redo"/></svg>نفس الإعداد</button>
+      <button class="btn" id="lbCopy"><svg class="i"><use href="#i-copy"/></svg>نسخ الوصف</button>
+      <button class="btn" id="lbRef"><svg class="i"><use href="#i-img"/></svg>أضف كمرجع</button>
+      <button class="btn" id="lbClean"><svg class="i"><use href="#i-wand"/></svg>شيل الخلفية</button>
+      <button class="btn" id="lbShow"><svg class="i"><use href="#i-folder"/></svg>عرض في المجلد</button>
+      <button class="btn danger" id="lbDel"><svg class="i"><use href="#i-trash"/></svg>حذف</button>
+    </div>
+  </div></div></div>
+<div class="menu" id="pmenu">
+  <button onclick="hideMenu();$('ptitle').focus();$('ptitle').select()"><svg class="i"><use href="#i-edit"/></svg>إعادة التسمية</button>
+  <button onclick="hideMenu();post('open',{folder:'images'})"><svg class="i"><use href="#i-folder"/></svg>مجلد الصور</button>
+  <button class="d" onclick="hideMenu();delProject()"><svg class="i"><use href="#i-trash"/></svg>حذف المشروع</button>
+</div>
 <input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
 <div class="toast" id="toast"></div>
 
 <script>
 const $=id=>document.getElementById(id);
-let S={},sel=[],cur={model:"klein-9b",aspect:"1:1",count:1,lock:true,trans:false},lastResults=[],modalFile=null;
-async function api(p,b){const r=await fetch(p,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{});return r.json()}
-function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2200)}
-const F=(f,n)=>`/file/${f}/${encodeURIComponent(n)}`;
-function go(v){document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id=="v-"+v));if(v=="gallery")drawGal();if(v=="refs")drawRefGal()}
-document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>go(a.dataset.v));
-
-async function load(first){
-  S=await api("/api/state");
-  $("ver").textContent="v"+S.version;$("dot").classList.toggle("ok",S.configured);$("conn").textContent=S.configured?"Cloudflare مربوط":"غير مربوط";
-  $("welcome").style.display=S.configured?"none":"block";
-  if(first){cur.model=S.settings.model||cur.model;cur.aspect=S.settings.aspect||cur.aspect;cur.trans=!!S.settings.transparent;
-    $("acc").value=S.settings.account_id||"";$("home").value=S.home;
-    $("tokHint").textContent=S.token_set?"التوكن محفوظ. اتركه فاضي إذا ما تبي تغيره.":"";
-    $("tTrans").classList.toggle("on",cur.trans);
-    const dm=$("defModel"),da=$("defAspect");Object.entries(S.models).forEach(([k,m])=>dm.add(new Option(m.label+" ("+k+")",k)));S.aspects.forEach(a=>da.add(new Option(a,a)));dm.value=cur.model;da.value=cur.aspect;
-    if(!S.configured)go("create")}
-  sel=sel.filter(n=>S.refs.includes(n));
-  drawSegs();drawStrip();drawStyles();
-  if(document.querySelector("#v-gallery.on"))drawGal();if(document.querySelector("#v-refs.on"))drawRefGal();
-}
-function seg(el,items,val,on){el.innerHTML="";items.forEach(([v,t,s])=>{const b=document.createElement("button");b.innerHTML=t+(s?`<small>${s}</small>`:"");b.classList.toggle("on",v==val);b.onclick=()=>on(v);el.appendChild(b)})}
-function drawSegs(){
-  seg($("segModel"),Object.entries(S.models).map(([k,m])=>[k,m.label,"≈"+m.free_per_day+" مجاناً/يوم"]),cur.model,v=>{cur.model=v;drawSegs()});
-  seg($("segAspect"),S.aspects.map(a=>[a,a]),cur.aspect,v=>{cur.aspect=v;drawSegs()});
-  $("segCount").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",+b.dataset.v==cur.count);b.onclick=()=>{cur.count=+b.dataset.v;drawSegs()}});
-  const m=S.models[cur.model];$("cost").textContent=`يستهلك ${cur.count} من ≈${m.free_per_day} صورة مجانية اليوم`;
-}
-function drawStrip(){
-  const el=$("refStrip");el.innerHTML="";
-  sel.forEach((n,i)=>{const d=document.createElement("div");d.className="rf";d.innerHTML=`<img src="${F('refs',n)}"><span class="n">${i}</span><button class="x" title="إزالة">✕</button>`;d.querySelector(".x").onclick=()=>{sel.splice(i,1);drawStrip()};el.appendChild(d)});
-  if(sel.length<4){const a=document.createElement("div");a.className="addref";a.innerHTML="<span style='font-size:22px'>+</span>مرجع";a.onclick=openPicker;el.appendChild(a)}
-}
-["dragenter","dragover"].forEach(ev=>$("refStrip").addEventListener(ev,e=>{e.preventDefault();$("refStrip").classList.add("drag")}));
-["dragleave","drop"].forEach(ev=>$("refStrip").addEventListener(ev,e=>{e.preventDefault();$("refStrip").classList.remove("drag")}));
-$("refStrip").addEventListener("drop",async e=>{const names=await uploadFiles(e.dataTransfer.files);names.forEach(n=>{if(sel.length<4&&!sel.includes(n))sel.push(n)});load()});
-function readFile(f){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)})}
-async function uploadFiles(list){const out=[];for(const f of list){if(!/image\//.test(f.type))continue;const r=await api("/api/upload_ref",{name:f.name,data:await readFile(f)});if(r.ok)out.push(r.name)}return out}
-let pickMode=false;
-function openPicker(){drawPicker();$("mPick").classList.add("on")}
-function drawPicker(){const g=$("pickGrid");g.innerHTML="";if(!S.refs.length)g.innerHTML="<div class='hint'>ما فيه صور مرجعية. ارفع من جهازك.</div>";
-  S.refs.forEach(n=>{const d=document.createElement("div");d.className="it"+(sel.includes(n)?" sel":"");d.title=n;d.innerHTML=`<img src="${F('refs',n)}">`;
-  d.onclick=()=>{const i=sel.indexOf(n);i>=0?sel.splice(i,1):(sel.length<4?sel.push(n):toast("الحد 4 مراجع"));drawPicker();drawStrip()};g.appendChild(d)})}
-$("pickUp").onclick=()=>{pickMode=true;$("file").click()};$("upRef").onclick=()=>{pickMode=false;$("file").click()};
-$("file").onchange=async e=>{const names=await uploadFiles(e.target.files);if(pickMode)names.forEach(n=>{if(sel.length<4&&!sel.includes(n))sel.push(n)});e.target.value="";await load();if(pickMode)drawPicker();toast("تم رفع "+names.length+" صورة")};
+const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+let S={},P=null,pid=null,jobs=[],filter="all",lbList=[],lbIdx=0,pollT=null;
+const AR={"1:1":"1","16:9":"16/9","9:16":"9/16","4:3":"4/3","3:4":"3/4"};
+async function get(u){return (await fetch(u)).json()}
+async function api(u,b){return (await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})})).json()}
+const post=(act,b)=>api(`/api/project/${pid}/${act}`,b);
+const fimg=(kind,n,thumb)=>`/f/${pid}/${kind}/${thumb?"thumb/":""}${encodeURIComponent(n)}`;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2400)}
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function ago(iso){if(!iso)return"";const d=(Date.now()-new Date(iso))/1000;if(d<60)return"الآن";if(d<3600)return`قبل ${Math.floor(d/60)} د`;if(d<86400)return`قبل ${Math.floor(d/3600)} س`;return`قبل ${Math.floor(d/86400)} يوم`}
 function closeM(id){$(id).classList.remove("on")}
-document.addEventListener("keydown",e=>{if(e.key=="Escape")document.querySelectorAll(".modal.on").forEach(m=>m.classList.remove("on"))});
+function confirmBox(t,s){return new Promise(r=>{$("cfT").textContent=t;$("cfS").textContent=s;$("mConfirm").classList.add("on");$("cfOk").onclick=()=>{closeM("mConfirm");r(true)}})}
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id=="v-"+v));$("navHome").classList.toggle("on",v=="home");$("navSet").classList.toggle("on",v=="settings")}
 
-/* toggles */
-$("tLock").onclick=()=>{cur.lock=!cur.lock;$("tLock").classList.toggle("on",cur.lock)};
-$("tTrans").onclick=()=>{cur.trans=!cur.trans;$("tTrans").classList.toggle("on",cur.trans)};
+/* ---------- global state ---------- */
+async function loadState(){
+  S=await get("/api/state");
+  $("ver").textContent="v"+S.version;$("dot").classList.toggle("ok",S.configured);$("hero").classList.toggle("hidden",S.configured);
+  drawMeter(S.usage);drawProjects();
+}
+function drawMeter(u){if(!u)return;const pct=Math.min(100,Math.round(u.used_neurons/u.free*100));$("mBar").style.width=(100-pct)+"%";$("mPct").textContent=(100-pct)+"%";
+  $("mLeft").textContent=`≈ ${u.left_images["klein-9b"]} جودة · ${u.left_images["klein-4b"]} سريعة`}
+function cover(p){return p.cover?`url('/f/${p.id}/${p.cover_kind}/thumb/${encodeURIComponent(p.cover)}')`:""}
+function drawProjects(){
+  $("plist").innerHTML=S.projects.map(p=>`<div class="pitem ${p.id==pid?"on":""}" onclick="openProject('${p.id}')"><div class="cv" style="background-image:${cover(p)}">${p.cover?"":esc(p.name[0]||"")}</div><div class="nm">${esc(p.name)}</div><span class="ct">${p.images}</span></div>`).join("")||`<div class="hint" style="padding:6px 12px">ما فيه مشاريع بعد</div>`;
+  $("pgrid").innerHTML=S.projects.map(p=>`<div class="pcard" onclick="openProject('${p.id}')"><div class="cover" style="background-image:${cover(p)}">${p.cover?"":`<span class="ph">${esc(p.name[0]||"")}</span>`}</div><div class="meta"><b>${esc(p.name)}</b><span>${p.images} صورة · ${p.refs} مرجع · ${ago(p.updated)}</span></div></div>`).join("")
+    +`<div class="pcard add" onclick="openNewProject()"><div style="text-align:center">${ic("plus")}<div>مشروع جديد</div></div></div>`;
+}
+function goHome(){pid=null;P=null;show("home");loadState()}
+function goSettings(){show("settings");fillSettings()}
 
-/* styles */
-function drawStyles(){const el=$("styles");el.innerHTML="";(S.styles||[]).forEach((st,i)=>{const c=document.createElement("div");c.className="chip";
-  c.innerHTML=(st.refs&&st.refs[0]?`<img src="${F('refs',st.refs[0])}">`:"")+`<span>${st.name}</span><span class="del" title="حذف">✕</span>`;
-  c.onclick=e=>{if(e.target.classList.contains("del")){if(confirm("حذف الأسلوب "+st.name+"؟")){S.styles.splice(i,1);api("/api/styles",{styles:S.styles}).then(()=>load())}return}
-    sel=(st.refs||[]).filter(n=>S.refs.includes(n));cur.model=st.model||cur.model;cur.aspect=st.aspect||cur.aspect;cur.trans=!!st.transparent;cur.lock=st.lock!==false;
-    $("tTrans").classList.toggle("on",cur.trans);$("tLock").classList.toggle("on",cur.lock);if(st.prompt&&!$("prompt").value)$("prompt").value=st.prompt;drawSegs();drawStrip();toast("تم تطبيق "+st.name)};el.appendChild(c)})}
-$("saveStyle").onclick=async()=>{if(!sel.length)return toast("أضف صور مرجعية أول");const name=prompt("اسم الأسلوب:");if(!name)return;
-  S.styles.push({name,refs:[...sel],model:cur.model,aspect:cur.aspect,transparent:cur.trans,lock:cur.lock,prompt:""});await api("/api/styles",{styles:S.styles});load();toast("تم حفظ الأسلوب")};
+/* ---------- new / delete project ---------- */
+function openNewProject(){$("npName").value="";$("npNote").value="";$("mNew").classList.add("on");setTimeout(()=>$("npName").focus(),50)}
+$("npGo").onclick=async()=>{const name=$("npName").value.trim();if(!name){$("npName").focus();return}
+  const r=await api("/api/projects/create",{name,note:$("npNote").value});closeM("mNew");await loadState();openProject(r.id)};
+$("npName").onkeydown=e=>{if(e.key=="Enter")$("npGo").click()};
+async function delProject(){if(!await confirmBox("حذف المشروع؟",`"${P.name}" بينتقل لسلة StyleLock (.trash) مع صوره ومراجعه.`))return;await post("delete");toast("تم الحذف");goHome()}
+$("pmenuBtn").onclick=e=>{const m=$("pmenu"),r=e.currentTarget.getBoundingClientRect();m.style.top=(r.bottom+6)+"px";m.style.left=(r.left)+"px";m.classList.toggle("on");e.stopPropagation()};
+function hideMenu(){$("pmenu").classList.remove("on")}document.addEventListener("click",hideMenu);
 
-/* generate */
-$("go").onclick=async()=>{const p=$("prompt").value.trim();if(!p){$("prompt").focus();return}
-  if(!S.configured){go("settings");return toast("اربط Cloudflare أول")}
-  const b=$("go");b.disabled=true;$("busy").classList.add("on");$("err").style.display="none";$("busyTxt").textContent=`جاري إنشاء ${cur.count} صورة… (10–30 ثانية لكل صورة)`;
-  const r=await api("/api/generate",{prompt:p,refs:sel,model:cur.model,aspect:cur.aspect,variants:cur.count,transparent:cur.trans,lock_style:cur.lock,seed:$("seed").value});
-  b.disabled=false;$("busy").classList.remove("on");
-  if(!r.ok){$("err").textContent=r.error;$("err").style.display="block";return}
-  lastResults=r.images.concat(lastResults).slice(0,8);drawResults();load()};
-function tile(n,folder){const d=document.createElement("div");d.className="tile";d.innerHTML=`<img loading="lazy" src="${F(folder||'out',n)}"><div class="cap">${n}</div>`;d.onclick=()=>openImg(n);return d}
-function drawResults(){$("empty").style.display=lastResults.length?"none":"flex";const el=$("results");el.innerHTML="";lastResults.filter(n=>S.images.includes(n)||true).forEach(n=>el.appendChild(tile(n)))}
+/* ---------- project ---------- */
+async function openProject(id){pid=id;show("project");setTab("feed");await loadProject(true);drawProjects();pollJobs()}
+async function loadProject(first){
+  P=await get(`/api/project/${pid}`);if(P.error){goHome();return}
+  if(first){$("ptitle").value=P.name;$("note").value=P.note||"";$("prompt").value=P.draft||"";autoGrow();$("seed").value=""}
+  $("pstats").textContent=`${P.images.length} صورة · ${P.refs.length} مرجع`;
+  drawPanel();drawFeed();drawRefPage();drawComposer();
+}
+$("ptitle").onchange=async()=>{const n=$("ptitle").value.trim();if(!n){$("ptitle").value=P.name;return}await post("update",{name:n});P.name=n;loadState()};
+$("ptitle").onkeydown=e=>{if(e.key=="Enter")e.target.blur()};
+let noteT;$("note").oninput=()=>{clearTimeout(noteT);noteT=setTimeout(()=>post("update",{note:$("note").value}),500)};
+function setTab(t){document.querySelectorAll("#ptabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));$("feed").classList.toggle("hidden",t!="feed");$("filters").classList.toggle("hidden",t!="feed");$("refpage").classList.toggle("hidden",t!="refs")}
+document.querySelectorAll("#ptabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 
-/* gallery */
-$("q").oninput=drawGal;
-function drawGal(){const q=$("q").value.toLowerCase(),g=$("gal");g.innerHTML="";const list=S.images.filter(n=>n.toLowerCase().includes(q));
-  if(!list.length)g.innerHTML="<div class='hint'>ما فيه صور بعد.</div>";list.forEach(n=>g.appendChild(tile(n)))}
-function drawRefGal(){const g=$("refGal");g.innerHTML="";if(!S.refs.length)g.innerHTML="<div class='hint'>ارفع صور تبي تقلد أسلوبها.</div>";
-  S.refs.forEach(n=>{const d=document.createElement("div");d.className="tile";d.innerHTML=`<img loading="lazy" src="${F('refs',n)}"><div class="cap row"><span class="f" style="overflow:hidden;text-overflow:ellipsis">${n}</span><button class="btn sm danger">حذف</button></div>`;
-  d.querySelector("button").onclick=async e=>{e.stopPropagation();if(confirm("حذف "+n+"؟")){await api("/api/delete",{file:n,folder:"refs"});load()}};
-  d.onclick=()=>{if(!sel.includes(n)&&sel.length<4){sel.push(n);drawStrip();toast("أضيف كمرجع في صفحة الإنشاء")}};g.appendChild(d)})}
+/* prefs */
+function prefs(){return P.prefs||{}}
+async function setPref(k,v){P.prefs={...prefs(),[k]:v};drawPanel();drawComposer();await post("update",{prefs:{[k]:v}})}
+function seg(el,items,val,on){el.innerHTML="";items.forEach(([v,t,s])=>{const b=document.createElement("button");b.innerHTML=t+(s?`<small>${s}</small>`:"");b.classList.toggle("on",String(v)==String(val));b.onclick=()=>on(v);el.appendChild(b)})}
+function drawPanel(){const pr=prefs();
+  seg($("sModel"),Object.entries(S.models).map(([k,m])=>[k,m.label,`≈${m.free_per_day}/يوم`]),pr.model,v=>setPref("model",v));
+  seg($("sAspect"),S.aspects.map(a=>[a,a]),pr.aspect,v=>setPref("aspect",v));
+  seg($("sCount"),[[1,"1"],[2,"2"],[3,"3"],[4,"4"]],pr.count||1,v=>setPref("count",+v));
+  $("tLock").classList.toggle("on",pr.lock!==false);$("tTrans").classList.toggle("on",!!pr.transparent);
+  const on=P.refs.filter(r=>r.on);$("rcount").textContent=`${on.length} مفعّلة من ${P.refs.length}`;
+  $("rgrid").innerHTML=P.refs.map(r=>refTile(r)).join("")+`<div class="radd" onclick="pickFiles()">${ic("plus")}<span>إضافة</span></div>`;
+  $("rwarn").innerHTML=on.length>4?`<div class="warnbox">مفعّل ${on.length}. Cloudflare يقبل 4 بس، بيُستخدم أول 4. عطّل الباقي.</div>`:"";
+}
+function refTile(r){return `<div class="rt ${r.on?"on":""}" title="${esc(r.name)}" onclick="toggleRef('${encodeURIComponent(r.name)}')"><img loading="lazy" src="${fimg("refs",r.name,1)}"><span class="ck"><svg><use href="#i-check"/></svg></span><button class="rm" title="حذف" onclick="event.stopPropagation();delRef('${encodeURIComponent(r.name)}')">${ic("x")}</button></div>`}
+async function toggleRef(n){n=decodeURIComponent(n);const r=P.refs.find(x=>x.name==n);if(!r.on&&P.refs.filter(x=>x.on).length>=4){toast("الحد 4 مراجع مفعّلة. عطّل وحدة أول");return}
+  r.on=!r.on;drawPanel();drawRefPage();drawComposer();await post("update",{ref_toggle:{name:n,on:r.on}})}
+async function delRef(n){n=decodeURIComponent(n);if(!await confirmBox("حذف المرجع؟",n))return;await post("ref_delete",{name:n});loadProject()}
+$("tLock").onclick=()=>setPref("lock",!(prefs().lock!==false));
+$("tTrans").onclick=()=>setPref("transparent",!prefs().transparent);
+function drawRefPage(){$("rbig").innerHTML=P.refs.map(r=>refTile(r)).join("")+`<div class="radd" onclick="pickFiles()">${ic("upload")}<span>رفع صور</span></div>`}
 
-/* image modal */
-async function openImg(n){modalFile=n;$("mPic").src=F("out",n);$("mName").textContent=n;const m=await fetch("/meta/"+encodeURIComponent(n)).then(r=>r.json());
-  $("mPrompt").textContent=m.prompt||"—";$("mMeta").innerHTML=m.model?`النموذج: <b>${m.model}</b> · المقاس: <b>${m.aspect}</b> · Seed: <b>${m.seed}</b>${m.refs&&m.refs.length?"<br>المراجع: "+m.refs.join("، "):""}`:"";
-  $("aReuse").onclick=()=>{$("prompt").value=m.prompt||"";if(m.seed)$("seed").value="";if(m.refs)sel=m.refs.filter(x=>S.refs.includes(x));drawStrip();closeM("mImg");go("create")};
-  $("mImg").classList.add("on")}
-$("aRef").onclick=async()=>{await api("/api/to_ref",{file:modalFile});await load();toast("أضيفت للمراجع")};
-$("aClean").onclick=async()=>{const b=$("aClean");b.disabled=true;const r=await api("/api/clean",{file:modalFile});b.disabled=false;if(r.ok){lastResults.unshift(r.file);await load();drawResults();openImg(r.file);toast("تمت إزالة الخلفية")}else toast(r.error)};
-$("aFolder").onclick=()=>api("/api/open",{folder:"out"});
-$("aDel").onclick=async()=>{if(!confirm("حذف الصورة؟"))return;await api("/api/delete",{file:modalFile,folder:"out"});lastResults=lastResults.filter(x=>x!=modalFile);closeM("mImg");await load();drawResults()};
+/* refs upload (button + drag & drop) */
+function pickFiles(){$("file").click()}
+$("file").onchange=e=>{uploadFiles([...e.target.files]);e.target.value=""};
+function readFile(f){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)})}
+async function uploadFiles(list){list=list.filter(f=>/image\//.test(f.type));if(!list.length)return;
+  const files=[];for(const f of list)files.push({name:f.name,data:await readFile(f)});
+  const before=P.refs.filter(r=>r.on).length;const r=await api(`/api/project/${pid}/upload_refs`,{files});
+  // new refs are ON by default; keep within 4
+  let free=4-before;const off=r.names.filter(()=>free--<=0);
+  for(const n of off)await post("update",{ref_toggle:{name:n,on:false}});
+  await loadProject();toast(`تمت إضافة ${r.names.length} مرجع`+(off.length?` (${off.length} موقفة لأن الحد 4)`:""))}
+let dragN=0;const fc=$("v-project");
+fc.addEventListener("dragenter",e=>{if([...e.dataTransfer.types].includes("Files")){dragN++;$("drop").classList.add("on")}});
+fc.addEventListener("dragleave",()=>{if(--dragN<=0){dragN=0;$("drop").classList.remove("on")}});
+fc.addEventListener("dragover",e=>e.preventDefault());
+fc.addEventListener("drop",e=>{e.preventDefault();dragN=0;$("drop").classList.remove("on");uploadFiles([...e.dataTransfer.files])});
+
+/* composer */
+function autoGrow(){const t=$("prompt");t.style.height="auto";t.style.height=Math.min(200,t.scrollHeight)+"px"}
+let draftT;$("prompt").oninput=()=>{autoGrow();clearTimeout(draftT);draftT=setTimeout(()=>post("update",{draft:$("prompt").value}),600)};
+$("prompt").onkeydown=e=>{if(e.key=="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();generate()}};
+function drawComposer(){const on=P.refs.filter(r=>r.on).slice(0,4),pr=prefs();
+  $("mref").innerHTML=on.length?on.map(r=>`<img src="${fimg("refs",r.name,1)}">`).join("")+`<span>${on.length} مرجع</span>`:`<span style="margin:0">بدون مراجع</span>`;
+  const m=S.models[pr.model]||{};$("cchips").innerHTML=[m.label,pr.aspect,`×${pr.count||1}`,pr.transparent?"شفاف":null,on.length&&pr.lock!==false?"أسلوب مثبت":null].filter(Boolean).map(c=>`<span class="chip">${c}</span>`).join("")}
+$("genBtn").onclick=generate;
+async function generate(){const prompt=$("prompt").value.trim();if(!prompt){$("prompt").focus();return}
+  if(!S.configured){goSettings();toast("اربط حسابك في Cloudflare أول");return}
+  const pr=prefs(),refs=P.refs.filter(r=>r.on).slice(0,4).map(r=>r.name);
+  const r=await post("generate",{prompt,refs,model:pr.model,aspect:pr.aspect,count:pr.count||1,transparent:!!pr.transparent,lock:pr.lock!==false,seed:$("seed").value});
+  if(!r.ok){toast(r.error);return}
+  jobs.push(r.job);setTab("feed");drawFeed();$("feedWrap").scrollTop=0;pollJobs()}
+
+/* jobs polling */
+async function pollJobs(){clearTimeout(pollT);if(!pid)return;
+  const r=await get(`/api/jobs?project=${pid}`);const prevDone=jobs.filter(j=>j.status=="done").map(j=>j.id+j.done).join();
+  jobs=r.jobs;drawMeter(r.usage);
+  const changed=jobs.filter(j=>j.status=="done").map(j=>j.id+j.done).join()!=prevDone||jobs.some(j=>j.status=="running");
+  if(changed){await loadProject();loadState()}else drawFeed();
+  if(jobs.some(j=>j.status=="queued"||j.status=="running"))pollT=setTimeout(pollJobs,1500);}
+
+/* feed */
+$("fq").oninput=drawFeed;
+document.querySelectorAll("#fseg button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll("#fseg button").forEach(x=>x.classList.toggle("on",x==b));drawFeed()});
+function drawFeed(){if(!P)return;const q=$("fq").value.toLowerCase(),fav=new Set(P.favorites||[]);
+  let imgs=P.images.filter(i=>(filter!="fav"||fav.has(i.name))&&(!q||(i.prompt||"").toLowerCase().includes(q)||i.name.toLowerCase().includes(q)));
+  lbList=imgs;$("fcount").textContent=`${imgs.length} صورة`;
+  let html="";
+  // pending jobs on top
+  jobs.filter(j=>j.status=="queued"||j.status=="running"||j.status=="error").slice().reverse().forEach(j=>{
+    const left=j.count-j.done,ar=AR[j.aspect]||1;
+    html+=`<div class="batch"><div class="bh"><div class="pr">${esc(j.prompt)}</div><span class="tm">${j.status=="queued"?"في الانتظار":j.status=="running"?`جاري ${j.done+1}/${j.count}`:"فشل"}</span></div><div class="bgrid">`+
+      (j.status=="error"?`<div class="ph err" style="--ar:${ar}">${esc(j.error)}</div>`:Array.from({length:left},()=>`<div class="ph" style="--ar:${ar}">${ic("spark")}</div>`).join(""))+`</div></div>`});
+  // group done images by batch (consecutive)
+  const groups=[];imgs.forEach(i=>{const g=groups[groups.length-1];if(g&&g.batch==i.batch)g.items.push(i);else groups.push({batch:i.batch,items:[i]})});
+  groups.forEach(g=>{const f=g.items[0];html+=`<div class="batch"><div class="bh"><div class="pr">${esc(f.prompt||f.name)}</div>${f.refs&&f.refs.length?`<div class="mini">${f.refs.slice(0,4).map(n=>`<img title="${esc(n)}" src="${fimg("refs",n,1)}" onerror="this.remove()">`).join("")}</div>`:""}<span class="tm">${ago(f.time)}</span></div><div class="bgrid">`+
+    g.items.map(i=>`<div class="tile" style="--ar:${AR[i.aspect]||1}" onclick="openLb('${encodeURIComponent(i.name)}')"><img loading="lazy" src="${fimg("images",i.name,1)}">${fav.has(i.name)?`<span class="star">${ic("star")}</span>`:""}${i.cleaned_from?`<span class="badge">شفاف</span>`:""}
+      <div class="ov"><button title="مفضلة" onclick="event.stopPropagation();favT('${encodeURIComponent(i.name)}')">${ic("star")}</button><button title="أضف كمرجع" onclick="event.stopPropagation();toRef('${encodeURIComponent(i.name)}')">${ic("img")}</button><button title="نفس الإعداد" onclick="event.stopPropagation();reuse('${encodeURIComponent(i.name)}')">${ic("redo")}</button><button title="تكبير" onclick="event.stopPropagation();openLb('${encodeURIComponent(i.name)}')">${ic("spark")}</button></div></div>`).join("")+`</div></div>`});
+  if(!html)html=`<div class="empty"><img src="/asset/logo_512.png"><b>${filter=="fav"?"ما فيه مفضلة بعد":"ابدأ أول صورة في هذا المشروع"}</b><div>${P.refs.length?"اكتب وصف تحت واضغط إنشاء.":"أضف صور مرجعية (اسحبها هنا) عشان تطلع الصور بنفس أسلوبها، واكتب وصف تحت."}</div></div>`;
+  $("feed").innerHTML=html}
+const byName=n=>P.images.find(i=>i.name==decodeURIComponent(n));
+async function favT(n){n=decodeURIComponent(n);const on=!(P.favorites||[]).includes(n);await post("update",{favorite:{name:n,on}});await loadProject();if($("mLb").classList.contains("on"))drawLb()}
+async function toRef(n){n=decodeURIComponent(n);const r=await post("image_to_ref",{name:n});if(r.ok){const onCount=P.refs.filter(x=>x.on).length;if(onCount>=4)await post("update",{ref_toggle:{name:n,on:false}});await loadProject();toast(onCount>=4?"أضيفت للمراجع (موقفة، الحد 4)":"أضيفت للمراجع ومفعّلة")}}
+async function reuse(n){const i=byName(n);if(!i)return;$("prompt").value=i.prompt||"";autoGrow();
+  if(i.refs&&i.refs.length){const have=P.refs.map(r=>r.name),use=i.refs.filter(x=>have.includes(x));await post("update",{refs_only:use})}
+  const pr={};if(i.model)pr.model=i.model;if(i.aspect)pr.aspect=i.aspect;pr.transparent=!!i.transparent;await post("update",{prefs:pr});
+  closeM("mLb");await loadProject();$("prompt").focus();toast("رجّعت نفس الوصف والإعدادات والمراجع")}
+
+/* lightbox */
+function openLb(n){lbIdx=lbList.findIndex(i=>i.name==decodeURIComponent(n));if(lbIdx<0)return;drawLb();$("mLb").classList.add("on")}
+function lbStep(d){if(!lbList.length)return;lbIdx=(lbIdx+d+lbList.length)%lbList.length;drawLb()}
+function drawLb(){const i=lbList[lbIdx];if(!i)return;$("lbImg").src=fimg("images",i.name);$("lbPrompt").textContent=i.prompt||"—";
+  const m=S.models[i.model]||{};$("lbKv").innerHTML=`<span>الجودة</span><b>${m.label||i.model||"—"}</b><span>المقاس</span><b>${i.aspect||"—"}</b><span>Seed</span><b>${i.seed??"—"}</b><span>الملف</span><b style="word-break:break-all">${esc(i.name)}</b><span>الوقت</span><b>${ago(i.time)}</b>`;
+  $("lbRefs").querySelector(".mini").innerHTML=(i.refs||[]).map(n=>`<img title="${esc(n)}" src="${fimg("refs",n,1)}" onerror="this.remove()" style="width:40px;height:40px">`).join("");
+  $("lbFav").style.color=(P.favorites||[]).includes(i.name)?"var(--star)":"";
+  const N=encodeURIComponent(i.name);
+  $("lbFav").onclick=()=>favT(N);$("lbRef").onclick=()=>toRef(N);$("lbReuse").onclick=()=>reuse(N);
+  $("lbCopy").onclick=()=>{navigator.clipboard.writeText(i.prompt||"").then(()=>toast("انسخ الوصف"))};
+  $("lbShow").onclick=()=>post("open",{folder:"images",name:i.name});
+  $("lbClean").onclick=async()=>{const b=$("lbClean");b.disabled=true;b.lastChild.textContent="جاري…";const r=await post("image_clean",{name:i.name});b.disabled=false;b.lastChild.textContent="شيل الخلفية";
+    if(r.ok){await loadProject();openLb(encodeURIComponent(r.name));toast("تمت إزالة الخلفية")}else toast(r.error)};
+  $("lbDel").onclick=async()=>{if(!await confirmBox("حذف الصورة؟",i.name))return;await post("image_delete",{name:i.name});closeM("mLb");loadProject()};}
+document.addEventListener("keydown",e=>{const lb=$("mLb").classList.contains("on");
+  if(e.key=="Escape")document.querySelectorAll(".modal.on").forEach(m=>m.classList.remove("on"));
+  if(lb&&e.key=="ArrowLeft")lbStep(1);if(lb&&e.key=="ArrowRight")lbStep(-1)});
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("mousedown",e=>{if(e.target==m)m.classList.remove("on")}));
 
 /* settings */
-$("saveKeys").onclick=async()=>{const b=$("saveKeys");b.disabled=true;$("keyMsg").textContent="جاري الاختبار…";$("keyMsg").className="msg";
+function fillSettings(){$("acc").value=S.account_id||"";$("home").value=S.home;$("tokHint").textContent=S.configured?"التوكن محفوظ. اتركه فاضي إذا ما تبي تغيّره.":"";
+  const dm=$("defModel"),da=$("defAspect");dm.innerHTML="";da.innerHTML="";Object.entries(S.models).forEach(([k,m])=>dm.add(new Option(m.label,k)));S.aspects.forEach(a=>da.add(new Option(a,a)));dm.value=S.defaults.model;da.value=S.defaults.aspect;
+  $("home").nextElementSibling.style.display="none"}
+$("saveKeys").onclick=async()=>{const b=$("saveKeys");b.disabled=true;$("keyMsg").className="msg";$("keyMsg").textContent="جاري الاختبار…";
   const body={account_id:$("acc").value.trim()};if($("tok").value.trim())body.api_token=$("tok").value.trim();
   const v=await api("/api/verify",body);b.disabled=false;$("keyMsg").textContent=v.message;$("keyMsg").className="msg "+(v.ok?"ok":"bad");
-  if(v.ok){await api("/api/settings",body);$("tok").value="";$("tokHint").textContent="التوكن محفوظ.";load()}};
-$("defModel").onchange=e=>{cur.model=e.target.value;api("/api/settings",{model:cur.model});drawSegs()};
-$("defAspect").onchange=e=>{cur.aspect=e.target.value;api("/api/settings",{aspect:cur.aspect});drawSegs()};
-load(true);
+  if(v.ok){await api("/api/settings",body);$("tok").value="";await loadState();fillSettings();toast("تم الربط ✓")}};
+$("defModel").onchange=e=>api("/api/settings",{model:e.target.value}).then(loadState);
+$("defAspect").onchange=e=>api("/api/settings",{aspect:e.target.value}).then(loadState);
+
+loadState().then(()=>{if(S.projects.length==1&&!S.projects[0].images)openProject(S.projects[0].id)});
 </script>
 </body>
 </html>

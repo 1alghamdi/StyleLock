@@ -11,12 +11,12 @@ python main.py          # or double-click StyleLock.bat
 ```
 Opens in its own window (pywebview / Edge WebView2). Falls back to an Edge/Chrome app window.
 
-Data: `Documents/StyleLock/` → `References/`, `Images/`, `settings.json`, `styles.json` (override with `STYLELOCK_HOME`).
+Data: `Documents/StyleLock/` → `Projects/<id>/{References,Images,project.json}`, `settings.json`, `usage.json` (override with `STYLELOCK_HOME`).
 
 ## Structure
 - `main.py` — launcher (own window)
 - `stylelock/engine.py` — Cloudflare calls, reference prep, transparent background
-- `stylelock/server.py` — local API on 127.0.0.1 + serves `ui/index.html`
+- `stylelock/server.py` — local API on 127.0.0.1, projects, background job queue, thumbnails, usage meter
 - `ui/index.html` — the interface (Arabic, RTL)
 - `cli.py` + `skill/SKILL.md` — command line and Claude skill
 - `assets/` — logo and icon

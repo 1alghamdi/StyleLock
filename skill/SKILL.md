@@ -6,16 +6,18 @@ description: Generate images that match the style of reference images, for free,
 # StyleLock
 
 StyleLock is installed on the user's computer. Its data lives in `Documents/StyleLock/`:
-`References/` (style images), `Images/` (results + a .json with prompt/seed per image), `settings.json` (Cloudflare keys — never print them).
+`Projects/<id>/` (each with `References/`, `Images/` + a .json per image, `project.json`), `settings.json` (Cloudflare keys — never print them).
 
 ## Generate
 From the StyleLock folder:
 ```
-python cli.py "<prompt in English>" --ref "<Documents/StyleLock/References/a.png>" --ref "<...b.png>" [--count 2] [--transparent] [--model klein-4b|klein-9b|dev] [--aspect 1:1|16:9|9:16|4:3|3:4] [--seed N]
+python cli.py --list                                   # projects
+python cli.py --project "<Project name>" "<prompt in English>" [--count 2] [--transparent] [--model klein-4b|klein-9b|dev] [--aspect 1:1|16:9|9:16|4:3|3:4] [--seed N]
 ```
-- Up to 4 `--ref`. With refs, the style is locked automatically (use `--no-lock` to only take ideas from them).
-- `klein-9b` = quality (~7 free/day), `klein-4b` = cheap drafts (~95/day). Each `--count` costs one image.
+- Uses the project's ACTIVE reference images (max 4), its style note and its settings, exactly like the app.
+- `--create` makes the project if it does not exist. Add references by copying images into `Documents/StyleLock/Projects/<id>/References/`.
+- `klein-9b` = quality (~7 free/day), `klein-4b` = cheap drafts (~95/day). Each image costs one.
 - Remove a white background only: `python cli.py --clean <file.png>`
 
-If it says the keys are missing, tell the user to open the StyleLock app → الإعدادات and connect Cloudflare.
+If it says the keys are missing, tell the user to open StyleLock → الإعدادات and connect Cloudflare.
 After generating, open the PNG and check it before reporting. Do not regenerate silently; offer one more variant.

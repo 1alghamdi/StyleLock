@@ -1,8 +1,10 @@
-"""StyleLock local API + UI server (127.0.0.1 only)."""
-import base64, json, os, re, shutil, subprocess, sys, threading
+"""StyleLock local API + UI server (127.0.0.1 only). Projects, background job queue, thumbnails, usage meter."""
+import base64, datetime, json, os, re, shutil, subprocess, sys, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urlparse, parse_qs
+
+from PIL import Image
 
 from . import engine, __version__
 
@@ -11,49 +13,76 @@ UI_FILE = APP_DIR / "ui" / "index.html"
 ASSETS = APP_DIR / "assets"
 
 HOME = Path(os.environ.get("STYLELOCK_HOME") or (Path.home() / "Documents" / "StyleLock"))
-DIRS = {"refs": HOME / "References", "out": HOME / "Images"}
+PROJECTS = HOME / "Projects"
+TRASH = HOME / ".trash"
 SETTINGS = HOME / "settings.json"
-STYLES = HOME / "styles.json"
-SAFE = re.compile(r"^[\w\- .()؀-ۿ]+\.(png|jpg|jpeg|webp)$", re.I)
-LOCK = threading.Lock()
+USAGE = HOME / "usage.json"
+IMG_RE = re.compile(r"^[^/\\:*?\"<>|]{1,120}\.(png|jpg|jpeg|webp)$", re.I)
+PID_RE = re.compile(r"^[a-z0-9\-]{3,64}$")
+# approximate neurons per 1024x1024 image (Cloudflare pricing page) + a little per reference
+NEURONS = {"klein-9b": 1364, "klein-4b": 104, "dev": 450}
+REF_NEURONS = {"klein-9b": 120, "klein-4b": 15, "dev": 40}
+DAILY_FREE = 10000
+FILE_LOCK = threading.Lock()
 
 
-def init_home():
-    for d in DIRS.values():
-        d.mkdir(parents=True, exist_ok=True)
-    if not SETTINGS.exists():
-        s = {"account_id": "", "api_token": "", "model": "klein-9b", "aspect": "1:1", "transparent": False}
-        for env in [APP_DIR / ".env", Path.cwd() / ".env"]:          # import an old .env once
-            if env.is_file():
-                for line in env.read_text(encoding="utf-8").splitlines():
-                    if line.startswith("CF_ACCOUNT_ID="): s["account_id"] = line.split("=", 1)[1].strip()
-                    if line.startswith("CF_API_TOKEN="): s["api_token"] = line.split("=", 1)[1].strip()
-                break
-        SETTINGS.write_text(json.dumps(s, indent=1), encoding="utf-8")
-    if not STYLES.exists():
-        STYLES.write_text("[]", encoding="utf-8")
-
-
+# ---------------------------------------------------------------- helpers
 def jload(p, default):
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        return json.loads(Path(p).read_text(encoding="utf-8"))
     except Exception:
         return default
 
 
-def files(folder):
-    d = DIRS[folder]
-    fs = [p for p in d.iterdir() if p.is_file() and SAFE.match(p.name)]
-    fs.sort(key=lambda p: -p.stat().st_mtime)
-    return [p.name for p in fs]
+def jsave(p, data):
+    Path(p).parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(str(p) + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, p)
 
 
-def safe_name(s, default="image"):
-    s = re.sub(r"[^\w\-؀-ۿ]+", "_", s or "").strip("_")[:40]
-    return s or default
+def now():
+    return datetime.datetime.now().isoformat(timespec="seconds")
 
 
-def open_folder(path):
+def utc_day():
+    return datetime.datetime.utcnow().strftime("%Y-%m-%d")
+
+
+def slug(name):
+    s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:24]
+    return f"{s or 'project'}-{uuid.uuid4().hex[:6]}"
+
+
+def safe_file(name, default="image"):
+    stem = re.sub(r"[^\w\-؀-ۿ]+", "_", name or "").strip("_")[:50]
+    return stem or default
+
+
+def pdir(pid):
+    if not PID_RE.match(pid or ""):
+        raise engine.EngineError("مشروع غير صالح")
+    d = PROJECTS / pid
+    if not (d / "project.json").is_file():
+        raise engine.EngineError("المشروع غير موجود")
+    return d
+
+
+def make_thumb(src, max_side=480):
+    src = Path(src)
+    th = src.parent / ".thumbs" / (src.stem + ".png")
+    try:
+        th.parent.mkdir(exist_ok=True)
+        if not th.exists() or th.stat().st_mtime < src.stat().st_mtime:
+            im = Image.open(src)
+            im.thumbnail((max_side, max_side), Image.LANCZOS)
+            im.save(th, "PNG")
+    except Exception:
+        return src
+    return th
+
+
+def open_path(path):
     try:
         if sys.platform.startswith("win"):
             os.startfile(str(path))
@@ -65,6 +94,207 @@ def open_folder(path):
         pass
 
 
+# ---------------------------------------------------------------- settings / usage
+def settings():
+    return jload(SETTINGS, {})
+
+
+def usage_today():
+    u = jload(USAGE, {})
+    return u if u.get("day") == utc_day() else {"day": utc_day(), "neurons": 0, "images": 0}
+
+
+def add_usage(model, refs, n):
+    with FILE_LOCK:
+        u = usage_today()
+        u["neurons"] += (NEURONS.get(model, 1000) + REF_NEURONS.get(model, 50) * refs) * n
+        u["images"] += n
+        jsave(USAGE, u)
+
+
+def usage_info():
+    u = usage_today()
+    left = max(0, DAILY_FREE - u["neurons"])
+    return {"used_neurons": u["neurons"], "images_today": u["images"], "free": DAILY_FREE, "left_neurons": left,
+            "left_images": {m: left // NEURONS[m] for m in NEURONS}}
+
+
+# ---------------------------------------------------------------- projects
+DEFAULT_PREFS = {"model": "klein-9b", "aspect": "1:1", "count": 1, "transparent": False, "lock": True}
+
+
+def new_project(name, note=""):
+    pid = slug(name)
+    d = PROJECTS / pid
+    (d / "References").mkdir(parents=True)
+    (d / "Images").mkdir()
+    s = settings()
+    prefs = dict(DEFAULT_PREFS, model=s.get("model", "klein-9b"), aspect=s.get("aspect", "1:1"))
+    jsave(d / "project.json", {"name": name.strip()[:60] or "مشروع", "note": note, "created": now(), "updated": now(),
+                              "prefs": prefs, "refs_off": [], "favorites": [], "draft": ""})
+    return pid
+
+
+def project_summary(pid):
+    d = PROJECTS / pid
+    p = jload(d / "project.json", {})
+    imgs = sorted([f for f in (d / "Images").glob("*.png") if IMG_RE.match(f.name)], key=lambda f: -f.stat().st_mtime)
+    refs = [f for f in (d / "References").iterdir() if f.is_file() and IMG_RE.match(f.name)]
+    return {"id": pid, "name": p.get("name", pid), "note": p.get("note", ""), "updated": p.get("updated", ""),
+            "created": p.get("created", ""), "images": len(imgs), "refs": len(refs),
+            "cover": imgs[0].name if imgs else (refs[0].name if refs else None),
+            "cover_kind": "images" if imgs else ("refs" if refs else None)}
+
+
+def list_projects():
+    PROJECTS.mkdir(parents=True, exist_ok=True)
+    out = [project_summary(d.name) for d in PROJECTS.iterdir() if (d / "project.json").is_file()]
+    out.sort(key=lambda p: p["updated"], reverse=True)
+    return out
+
+
+def project_full(pid):
+    d = pdir(pid)
+    p = jload(d / "project.json", {})
+    off = set(p.get("refs_off", []))
+    refs = sorted([f for f in (d / "References").iterdir() if f.is_file() and IMG_RE.match(f.name)],
+                  key=lambda f: f.stat().st_mtime)
+    images = []
+    for f in sorted((d / "Images").glob("*.png"), key=lambda f: -f.stat().st_mtime):
+        if not IMG_RE.match(f.name):
+            continue
+        m = jload(f.with_suffix(".json"), {})
+        images.append({"name": f.name, "prompt": m.get("prompt", ""), "seed": m.get("seed"), "model": m.get("model"),
+                       "aspect": m.get("aspect"), "refs": m.get("refs", []), "batch": m.get("batch", f.stem),
+                       "transparent": m.get("transparent", False), "time": m.get("time", ""),
+                       "cleaned_from": m.get("cleaned_from")})
+    return {"id": pid, **p, "refs": [{"name": f.name, "on": f.name not in off} for f in refs], "images": images,
+            "path": str(d)}
+
+
+def update_project(pid, b):
+    d = pdir(pid)
+    with FILE_LOCK:
+        p = jload(d / "project.json", {})
+        if "name" in b and b["name"].strip():
+            p["name"] = b["name"].strip()[:60]
+        if "note" in b:
+            p["note"] = b["note"][:2000]
+        if "prefs" in b:
+            p["prefs"] = {**p.get("prefs", DEFAULT_PREFS), **{k: v for k, v in b["prefs"].items() if k in DEFAULT_PREFS}}
+        if "draft" in b:
+            p["draft"] = b["draft"][:4000]
+        if "ref_toggle" in b:
+            off = set(p.get("refs_off", []))
+            n, on = b["ref_toggle"]["name"], b["ref_toggle"]["on"]
+            off.discard(n) if on else off.add(n)
+            p["refs_off"] = sorted(off)
+        if "refs_only" in b:                       # turn exactly these on, the rest off
+            allr = [f.name for f in (d / "References").iterdir() if f.is_file()]
+            p["refs_off"] = sorted(set(allr) - set(b["refs_only"]))
+        if "favorite" in b:
+            fav = set(p.get("favorites", []))
+            n, on = b["favorite"]["name"], b["favorite"]["on"]
+            fav.add(n) if on else fav.discard(n)
+            p["favorites"] = sorted(fav)
+        p["updated"] = now()
+        jsave(d / "project.json", p)
+
+
+def touch(pid):
+    update_project(pid, {})
+
+
+# ---------------------------------------------------------------- jobs (background queue, one at a time)
+JOBS = {}
+QUEUE = []
+QCOND = threading.Condition()
+
+
+def submit_job(pid, b):
+    d = pdir(pid)
+    prompt = (b.get("prompt") or "").strip()
+    if not prompt:
+        raise engine.EngineError("اكتب وصف الصورة")
+    s = settings()
+    if not (s.get("account_id") and s.get("api_token")):
+        raise engine.EngineError("اربط حسابك في Cloudflare من الإعدادات أول")
+    p = jload(d / "project.json", {})
+    note = (p.get("note") or "").strip()
+    refs = [n for n in b.get("refs", []) if IMG_RE.match(n) and (d / "References" / n).is_file()][:engine.MAX_REFS]
+    count = min(4, max(1, int(b.get("count", 1))))
+    seed = int(b["seed"]) if str(b.get("seed", "")).strip().isdigit() else None
+    job = {"id": uuid.uuid4().hex[:10], "project": pid, "prompt": prompt, "full_prompt": (prompt + (". " + note if note else "")),
+           "refs": refs, "model": b.get("model", "klein-9b"), "aspect": b.get("aspect", "1:1"), "count": count,
+           "transparent": bool(b.get("transparent")), "lock": bool(b.get("lock", True)), "seed": seed,
+           "status": "queued", "done": 0, "images": [], "error": None, "created": time.time()}
+    with QCOND:
+        JOBS[job["id"]] = job
+        QUEUE.append(job["id"])
+        QCOND.notify()
+    return job
+
+
+def worker():
+    while True:
+        with QCOND:
+            while not QUEUE:
+                QCOND.wait()
+            jid = QUEUE.pop(0)
+        job = JOBS[jid]
+        job["status"] = "running"
+        try:
+            d = pdir(job["project"])
+            s = settings()
+            batch = uuid.uuid4().hex[:8]
+            for i in range(job["count"]):
+                seed = job["seed"] + i if job["seed"] is not None else None
+                res = engine.generate(s.get("account_id"), s.get("api_token"), job["full_prompt"],
+                                      [d / "References" / r for r in job["refs"]], model=job["model"],
+                                      aspect=job["aspect"], variants=1, transparent=job["transparent"], seed=seed,
+                                      lock_style=job["lock"], out_dir=d / "Images",
+                                      name=safe_file(job["prompt"].split(",")[0].split(".")[0][:40]))
+                for r in res:
+                    path = Path(r["path"])
+                    meta = jload(path.with_suffix(".json"), {})
+                    meta.update({"prompt": job["prompt"], "batch": batch, "time": now()})
+                    jsave(path.with_suffix(".json"), meta)
+                    make_thumb(path)
+                    job["images"].append(path.name)
+                add_usage(job["model"], len(job["refs"]), 1)
+                job["done"] = i + 1
+            job["status"] = "done"
+            touch(job["project"])
+        except engine.EngineError as e:
+            job["status"], job["error"] = "error", str(e)
+        except Exception as e:
+            job["status"], job["error"] = "error", f"خطأ غير متوقع: {e}"
+
+
+# ---------------------------------------------------------------- first run / migration
+def init_home():
+    PROJECTS.mkdir(parents=True, exist_ok=True)
+    if not SETTINGS.exists():
+        s = {"account_id": "", "api_token": "", "model": "klein-9b", "aspect": "1:1"}
+        for env in [APP_DIR / ".env", Path.cwd() / ".env"]:          # import an old .env once
+            if env.is_file():
+                for line in env.read_text(encoding="utf-8").splitlines():
+                    if line.startswith("CF_ACCOUNT_ID="): s["account_id"] = line.split("=", 1)[1].strip()
+                    if line.startswith("CF_API_TOKEN="): s["api_token"] = line.split("=", 1)[1].strip()
+                break
+        jsave(SETTINGS, s)
+    old_refs, old_imgs = HOME / "References", HOME / "Images"     # v0.2 layout -> one project
+    if (old_refs.is_dir() or old_imgs.is_dir()) and not any(PROJECTS.iterdir()):
+        pid = new_project("مشروعي الأول")
+        for src, dst in [(old_refs, "References"), (old_imgs, "Images")]:
+            if src.is_dir():
+                for f in src.iterdir():
+                    if f.is_file():
+                        shutil.move(str(f), PROJECTS / pid / dst / f.name)
+                shutil.rmtree(src, ignore_errors=True)
+
+
+# ---------------------------------------------------------------- HTTP
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -85,35 +315,43 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0) or 0)
         return json.loads(self.rfile.read(n) or b"{}")
 
-    # ---------------- GET ----------------
     def do_GET(self):
-        path = unquote(urlparse(self.path).path)
-        if path in ("/", "/index.html"):
-            return self.send(200, UI_FILE.read_text(encoding="utf-8"), "text/html")
-        if path.startswith("/asset/"):
-            f = ASSETS / path[7:]
-            if f.is_file() and f.parent == ASSETS:
-                return self.send(200, f.read_bytes(), "image/png" if f.suffix == ".png" else "image/svg+xml")
-        if path == "/api/state":
-            s = jload(SETTINGS, {})
-            return self.send(200, {
-                "version": __version__, "home": str(HOME),
-                "configured": bool(s.get("account_id") and s.get("api_token")),
-                "settings": {k: v for k, v in s.items() if k != "api_token"},
-                "token_set": bool(s.get("api_token")),
-                "models": engine.MODELS, "aspects": list(engine.ASPECTS),
-                "refs": files("refs"), "images": files("out"), "styles": jload(STYLES, [])})
-        m = re.match(r"^/file/(refs|out)/(.+)$", path)
-        if m and SAFE.match(m.group(2)):
-            f = DIRS[m.group(1)] / m.group(2)
-            if f.is_file():
-                return self.send(200, f.read_bytes(), "image/png")
-        if path.startswith("/meta/") and SAFE.match(path[6:]):
-            f = (DIRS["out"] / path[6:]).with_suffix(".json")
-            return self.send(200, jload(f, {}))
+        u = urlparse(self.path)
+        path, q = unquote(u.path), parse_qs(u.query)
+        try:
+            if path in ("/", "/index.html"):
+                return self.send(200, UI_FILE.read_text(encoding="utf-8"), "text/html")
+            if path.startswith("/asset/"):
+                f = ASSETS / path[7:]
+                if f.is_file() and f.parent == ASSETS:
+                    return self.send(200, f.read_bytes(), "image/png" if f.suffix == ".png" else "image/svg+xml")
+            if path == "/api/state":
+                s = settings()
+                return self.send(200, {"version": __version__, "home": str(HOME),
+                                       "configured": bool(s.get("account_id") and s.get("api_token")),
+                                       "account_id": s.get("account_id", ""), "defaults": {"model": s.get("model", "klein-9b"), "aspect": s.get("aspect", "1:1")},
+                                       "models": engine.MODELS, "aspects": list(engine.ASPECTS),
+                                       "projects": list_projects(), "usage": usage_info()})
+            m = re.match(r"^/api/project/([^/]+)$", path)
+            if m:
+                return self.send(200, project_full(m.group(1)))
+            if path == "/api/jobs":
+                pid = (q.get("project") or [""])[0]
+                cutoff = time.time() - 3600
+                jobs = [j for j in JOBS.values() if (not pid or j["project"] == pid) and (j["status"] in ("queued", "running") or j["created"] > cutoff)]
+                return self.send(200, {"jobs": sorted(jobs, key=lambda j: j["created"]), "usage": usage_info()})
+            m = re.match(r"^/f/([^/]+)/(refs|images)/(thumb/)?(.+)$", path)
+            if m and IMG_RE.match(m.group(4)):
+                d = pdir(m.group(1)) / ("References" if m.group(2) == "refs" else "Images")
+                f = d / m.group(4)
+                if f.is_file():
+                    if m.group(3):
+                        f = make_thumb(f)
+                    return self.send(200, f.read_bytes(), "image/png" if f.suffix.lower() == ".png" else "image/jpeg")
+        except engine.EngineError as e:
+            return self.send(404, {"error": str(e)})
         self.send(404, {"error": "not found"})
 
-    # ---------------- POST ----------------
     def do_POST(self):
         path = urlparse(self.path).path
         try:
@@ -128,71 +366,99 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {"ok": False, "error": f"خطأ: {e}"})
 
     def route(self, path, b):
-        s = jload(SETTINGS, {})
-        if path == "/api/generate":
-            prompt = (b.get("prompt") or "").strip()
-            if not prompt:
-                return self.send(200, {"ok": False, "error": "اكتب وصف الصورة"})
-            refs = [DIRS["refs"] / r for r in b.get("refs", []) if SAFE.match(r) and (DIRS["refs"] / r).is_file()]
-            with LOCK:
-                res = engine.generate(s.get("account_id"), s.get("api_token"), prompt, refs,
-                                      model=b.get("model", "klein-9b"), aspect=b.get("aspect", "1:1"),
-                                      variants=min(4, max(1, int(b.get("variants", 1)))),
-                                      transparent=bool(b.get("transparent")),
-                                      seed=(int(b["seed"]) if str(b.get("seed", "")).strip().isdigit() else None),
-                                      lock_style=bool(b.get("lock_style", True)), out_dir=DIRS["out"],
-                                      name=safe_name(b.get("name") or prompt.split(",")[0], "image"))
-            return self.send(200, {"ok": True, "images": [Path(r["path"]).name for r in res], "results": res})
         if path == "/api/settings":
-            for k in ("account_id", "model", "aspect", "transparent"):
+            s = settings()
+            for k in ("account_id", "model", "aspect"):
                 if k in b:
-                    s[k] = b[k]
+                    s[k] = str(b[k]).strip()
             if b.get("api_token"):
                 s["api_token"] = b["api_token"].strip()
-            SETTINGS.write_text(json.dumps(s, indent=1), encoding="utf-8")
+            jsave(SETTINGS, s)
             return self.send(200, {"ok": True})
         if path == "/api/verify":
+            s = settings()
             ok, msg = engine.verify(b.get("account_id") or s.get("account_id"), b.get("api_token") or s.get("api_token"))
             return self.send(200, {"ok": ok, "message": msg})
-        if path == "/api/clean":
-            f = b.get("file", "")
-            if SAFE.match(f) and (DIRS["out"] / f).is_file():
-                return self.send(200, {"ok": True, "file": Path(engine.clean_file(DIRS["out"] / f)).name})
-            return self.send(200, {"ok": False, "error": "الملف غير موجود"})
-        if path == "/api/to_ref":
-            f = b.get("file", "")
-            if SAFE.match(f) and (DIRS["out"] / f).is_file():
-                shutil.copy(DIRS["out"] / f, DIRS["refs"] / f)
-                return self.send(200, {"ok": True})
-            return self.send(200, {"ok": False})
-        if path == "/api/delete":
-            f, folder = b.get("file", ""), b.get("folder", "out")
-            if folder in DIRS and SAFE.match(f) and (DIRS[folder] / f).is_file():
-                (DIRS[folder] / f).unlink()
-                meta = (DIRS[folder] / f).with_suffix(".json")
-                if meta.exists():
-                    meta.unlink()
-                return self.send(200, {"ok": True})
-            return self.send(200, {"ok": False})
-        if path == "/api/upload_ref":
-            raw = b.get("data", "").split(",")[-1]
-            name = Path(b.get("name", "ref.png")).stem
-            ext = Path(b.get("name", "x.png")).suffix.lower() if Path(b.get("name", "")).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") else ".png"
-            target = DIRS["refs"] / (safe_name(name, "ref") + ext)
-            target.write_bytes(base64.b64decode(raw))
-            return self.send(200, {"ok": True, "name": target.name})
-        if path == "/api/styles":
-            STYLES.write_text(json.dumps(b.get("styles", []), ensure_ascii=False, indent=1), encoding="utf-8")
+        if path == "/api/projects/create":
+            return self.send(200, {"ok": True, "id": new_project(b.get("name") or "مشروع جديد", b.get("note", ""))})
+        m = re.match(r"^/api/project/([^/]+)/(.+)$", path)
+        if not m:
+            return self.send(404, {"ok": False})
+        pid, act = m.group(1), m.group(2)
+        d = pdir(pid)
+        if act == "update":
+            update_project(pid, b)
             return self.send(200, {"ok": True})
-        if path == "/api/open":
-            open_folder(DIRS.get(b.get("folder", "out"), HOME))
+        if act == "delete":
+            TRASH.mkdir(exist_ok=True)
+            shutil.move(str(d), TRASH / f"{pid}-{int(time.time())}")
+            return self.send(200, {"ok": True})
+        if act == "generate":
+            job = submit_job(pid, b)
+            return self.send(200, {"ok": True, "job": job})
+        if act == "upload_refs":
+            names = []
+            for it in b.get("files", [])[:30]:
+                raw = base64.b64decode(it.get("data", "").split(",")[-1])
+                ext = Path(it.get("name", "x.png")).suffix.lower()
+                ext = ext if ext in (".png", ".jpg", ".jpeg", ".webp") else ".png"
+                name = safe_file(Path(it.get("name", "ref")).stem, "ref") + ext
+                t = d / "References" / name
+                k = 2
+                while t.exists():
+                    t = d / "References" / f"{Path(name).stem}_{k}{ext}"; k += 1
+                t.write_bytes(raw)
+                names.append(t.name)
+            touch(pid)
+            return self.send(200, {"ok": True, "names": names})
+        if act == "ref_delete":
+            f = d / "References" / b.get("name", "")
+            if IMG_RE.match(f.name) and f.is_file():
+                f.unlink()
+            return self.send(200, {"ok": True})
+        if act == "image_to_ref":
+            src = d / "Images" / b.get("name", "")
+            if IMG_RE.match(src.name) and src.is_file():
+                shutil.copy(src, d / "References" / src.name)
+                touch(pid)
+                return self.send(200, {"ok": True})
+            return self.send(200, {"ok": False, "error": "الصورة غير موجودة"})
+        if act == "image_delete":
+            for n in b.get("names", [b.get("name", "")]):
+                f = d / "Images" / n
+                if IMG_RE.match(f.name) and f.is_file():
+                    f.unlink()
+                    for extra in (f.with_suffix(".json"), d / "Images" / ".thumbs" / f.name):
+                        if extra.exists():
+                            extra.unlink()
+            return self.send(200, {"ok": True})
+        if act == "image_clean":
+            src = d / "Images" / b.get("name", "")
+            if not (IMG_RE.match(src.name) and src.is_file()):
+                return self.send(200, {"ok": False, "error": "الصورة غير موجودة"})
+            dst = Path(engine.clean_file(src))
+            meta = jload(src.with_suffix(".json"), {})
+            meta.update({"transparent": True, "cleaned_from": src.name, "time": now()})
+            jsave(dst.with_suffix(".json"), meta)
+            make_thumb(dst)
+            return self.send(200, {"ok": True, "name": dst.name})
+        if act == "open":
+            sub = {"refs": "References", "images": "Images"}.get(b.get("folder"), "")
+            target = d / sub if sub else d
+            if b.get("name"):
+                f = target / b["name"]
+                if sys.platform.startswith("win") and f.is_file():
+                    subprocess.Popen(["explorer", "/select,", str(f)])
+                    return self.send(200, {"ok": True})
+            open_path(target)
             return self.send(200, {"ok": True})
         return self.send(404, {"ok": False})
 
 
 def start(port=0):
-    """Start the server in a background thread. Returns the URL."""
+    """Start the server and the job worker in background threads. Returns (url, server)."""
     init_home()
+    threading.Thread(target=worker, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{srv.server_address[1]}", srv
